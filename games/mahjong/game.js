@@ -297,11 +297,16 @@
 
   function updateDynamicTileSizes() {
     const isCompact = state.stageH <= 460;
-    const availW = state.stageW - (isCompact ? 185 : 240);
-    const handW = Math.max(30, Math.min(isCompact ? 42 : 52, Math.floor(availW / 15.2)));
-    const handH = Math.round(handW * 1.4);
+    const melds = state.melds[0] || [];
+    const meldTiles = melds.reduce((count, meld) => count + meld.tiles.length, 0);
+    const handCount = Math.max(state.hands[0].length, 14 - melds.length * 3);
+    const reserved = 28 + melds.length * 7 + (state.justDrawnUid != null ? 8 : 0);
+    const handW = Math.max(12, Math.min(72, Math.floor((state.stageW - reserved) / Math.max(14, handCount + meldTiles * 0.72))));
+    const handH = Math.round(Math.min(handW * 1.4, state.stageH * 0.25));
     dom.stage.style.setProperty("--hand-w", `${handW}px`);
     dom.stage.style.setProperty("--hand-h", `${handH}px`);
+    dom.stage.style.setProperty("--meld-w", `${Math.floor(handW * 0.7)}px`);
+    dom.stage.style.setProperty("--meld-h", `${Math.floor(handH * 0.72)}px`);
 
     const riverW = Math.max(20, Math.min(isCompact ? 24 : 31, Math.floor((state.stageW - 320) / 17.5)));
     const riverH = Math.round(riverW * 1.34);
@@ -627,6 +632,7 @@
   }
 
   function renderSelfHand() {
+    updateDynamicTileSizes();
     renderMeldsForSeat(0);
     const container = dom.hands[0];
     container.innerHTML = "";
