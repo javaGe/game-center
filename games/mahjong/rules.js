@@ -283,6 +283,7 @@
   /* ==================== 带鬼牌微秒级记忆化 DP 判胡核心 ==================== */
   const suitMemo = new Map();
   const seqOnlyMemo = new Map();
+  const SUIT_MEMO_LIMIT = 50000;
 
   function encodeSuit9(arr) {
     let key = 0;
@@ -296,6 +297,7 @@
    * 计算单一花色（9个点数）组成若干面子（顺子/刻子）+ 可选1将牌所需的最少鬼牌数
    */
   function minGhostsSuit(arr, needPair) {
+    if (suitMemo.size >= SUIT_MEMO_LIMIT) suitMemo.clear();
     const key = encodeSuit9(arr) * 2 + (needPair ? 1 : 0);
     const cached = suitMemo.get(key);
     if (cached !== undefined) return cached;
@@ -362,6 +364,7 @@
    * 计算单一花色仅用顺子（+可选1将牌）所需的最少鬼牌数，用于判定正宗广式平胡
    */
   function minGhostsSuitSeqOnly(arr, needPair) {
+    if (seqOnlyMemo.size >= SUIT_MEMO_LIMIT) seqOnlyMemo.clear();
     const key = encodeSuit9(arr) * 2 + (needPair ? 1 : 0);
     const cached = seqOnlyMemo.get(key);
     if (cached !== undefined) return cached;
@@ -698,11 +701,16 @@
     const c = ctx || {};
     const r = rules || getDefaultRules("tuidaohu");
     const meldList = melds || [];
-    const meldCount = meldList.length;
 
     if (!canHu(handTileIds, meldList, ghostId, r)) {
       return { valid: false, mainName: "", tags: [], fan: 0, multiplier: 0, isBig: false, isBreakCap: false };
     }
+
+    return evaluateValidHu(handTileIds, meldList, ghostId, r, c);
+  }
+
+  function evaluateValidHu(handTileIds, meldList, ghostId, r, c) {
+    const meldCount = meldList.length;
 
     const { counts, ghosts } = buildCountsAndGhosts(handTileIds, ghostId);
     const suitInfo = analyzeSuits(counts, meldList);
@@ -1035,7 +1043,7 @@
       const tid = activeIds[i];
       baseIds.push(tid);
       if (canHu(baseIds, melds, ghostId, r)) {
-        const ev = evaluateHu(baseIds, melds, ghostId, r, { isZimo: true });
+        const ev = evaluateValidHu(baseIds, melds || [], ghostId, r, { isZimo: true });
         const used = visibleCounts ? visibleCounts[tid] || 0 : 0;
         const remaining = Math.max(0, 4 - used);
         waits.push({

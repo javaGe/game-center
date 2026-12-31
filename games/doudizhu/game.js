@@ -314,6 +314,7 @@
     selectedIds: new Set(),
     hintCache: [],
     hintIndex: 0,
+    endgameHintCache: null,
     autoPlay: false,
     turnTimer: null,
     turnSeconds: 0,
@@ -2271,7 +2272,11 @@
       const target = getActiveTargetHand();
 
       if (state.mode === "endgame") {
-        const res = AI.solveEndgame(0, state.hands[0], state.hands[1], target, 90000);
+        const hintKey = JSON.stringify([state.matchToken, state.hands[0].map((card) => card.id), state.hands[1].map((card) => card.id), target]);
+        if (!state.endgameHintCache || state.endgameHintCache.key !== hintKey) {
+          state.endgameHintCache = { key: hintKey, result: AI.solveEndgame(0, state.hands[0], state.hands[1], target, 90000) };
+        }
+        const res = state.endgameHintCache.result;
         if (res.canWin && res.bestMove) {
           state.selectedIds = new Set(res.bestMove.cards.map((c) => c.id));
           renderHand();

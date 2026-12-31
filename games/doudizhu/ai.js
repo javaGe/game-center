@@ -522,8 +522,17 @@
   function solveEndgame(turn, playerCards, oppCards, targetHand, maxNodes) {
     const limit = maxNodes || 35000;
     const memo = new Map();
+    const moveMemo = new Map();
     let nodes = 0;
     let exhausted = false;
+
+    function getMoves(cards, target) {
+      const key = JSON.stringify([cards.map((card) => card.id), target ? [target.type, target.mainRank, target.length, target.chainLen] : null]);
+      if (moveMemo.has(key)) return moveMemo.get(key);
+      const moves = generateAllLegalEndgameMoves(cards, target);
+      if (moveMemo.size < 2000) moveMemo.set(key, moves);
+      return moves;
+    }
 
     function dfs(curTurn, pCards, oCards, curTarget) {
       if (pCards.length === 0) return curTurn === 0 ? 1 : -1;
@@ -538,7 +547,7 @@
       if (memo.has(key)) return memo.get(key);
 
       const activeCards = curTurn === 0 ? pCards : oCards;
-      const moves = generateAllLegalEndgameMoves(activeCards, curTarget);
+      const moves = getMoves(activeCards, curTarget);
 
       // 尝试出牌
       for (const m of moves) {
@@ -571,7 +580,7 @@
     }
 
     const activeCards = turn === 0 ? playerCards : oppCards;
-    const moves = generateAllLegalEndgameMoves(activeCards, targetHand);
+    const moves = getMoves(activeCards, targetHand);
     let winningMove = null;
 
     for (const m of moves) {
