@@ -1,0 +1,553 @@
+(function (root) {
+  const HUB_PREFS_KEY = "dayu_game_center_prefs_v1";
+
+  const CATEGORIES = [
+    {
+      id: "puzzle",
+      label: "益智解压",
+      caption: "竖屏单手 · 轻松上头",
+    },
+    {
+      id: "card",
+      label: "经典棋牌",
+      caption: "横屏畅玩 · 持续扩充",
+    },
+    {
+      id: "arcade",
+      label: "轻街机",
+      caption: "快节奏 · 刷新纪录",
+    },
+  ];
+
+  function getDdzRankName(exp) {
+    const ladder = [
+      [0, "短工"],
+      [100, "佃户"],
+      [260, "贫农"],
+      [500, "富农"],
+      [850, "小地主"],
+      [1350, "大财主"],
+      [2000, "牌王"],
+      [3000, "斗神"],
+    ];
+    let rankName = "短工";
+    for (const entry of ladder) {
+      const minExp = entry[0];
+      const label = entry[1];
+      if ((exp || 0) >= minExp) {
+        rankName = label;
+      }
+    }
+    return rankName;
+  }
+
+  const GAMES = [
+    {
+      id: "tetris",
+      title: "俄罗斯方块消消乐",
+      shortDesc: "8×8 经典方块 · 闯关连消",
+      category: "puzzle",
+      featured: true,
+      status: "live",
+      badge: "已上线",
+      href: "/games/tetris/",
+      ctaLabel: "立即开玩",
+      recordActionLabel: "继续玩",
+      saveKey: "tetris_block_blast_save_v1",
+      syncPrefsPatch: {
+        soundKey: "soundEnabled",
+        hapticKey: "hapticEnabled",
+      },
+      quickLinks: [
+        {
+          label: "★ 直达第6关复刻版",
+          href: "/games/tetris/?level=6",
+        },
+      ],
+      artworkClass: "tetris-art-svg",
+      artworkSvg: `
+        <svg viewBox="0 0 180 176" class="tetris-art-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="art-tetris-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <linearGradient id="art-tetris-cyan" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9cf2ff"/>
+              <stop offset="50%" stop-color="#27a9ff"/>
+              <stop offset="100%" stop-color="#0b67e6"/>
+            </linearGradient>
+            <linearGradient id="art-tetris-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff199"/>
+              <stop offset="55%" stop-color="#ffbe33"/>
+              <stop offset="100%" stop-color="#e37c0e"/>
+            </linearGradient>
+            <linearGradient id="art-tetris-pink" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff99cc"/>
+              <stop offset="52%" stop-color="#ff3d85"/>
+              <stop offset="100%" stop-color="#c4145b"/>
+            </linearGradient>
+            <linearGradient id="art-tetris-green" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#8fffbc"/>
+              <stop offset="52%" stop-color="#1fd677"/>
+              <stop offset="100%" stop-color="#0a9952"/>
+            </linearGradient>
+            <linearGradient id="art-tetris-purple" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e4b3ff"/>
+              <stop offset="50%" stop-color="#9f54ff"/>
+              <stop offset="100%" stop-color="#6022cc"/>
+            </linearGradient>
+            <linearGradient id="art-tetris-shine" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+              <stop offset="48%" stop-color="#ffffff" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="90" cy="162" rx="74" ry="10" fill="#5ce8ff" opacity="0.28" filter="url(#art-tetris-glow)"/>
+          <g class="float-piece" filter="url(#art-tetris-glow)">
+            <g transform="translate(88, 8)">
+              <rect width="32" height="32" rx="7" fill="url(#art-tetris-purple)" stroke="rgba(255,255,255,0.75)" stroke-width="1.4"/>
+              <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+            </g>
+            <g transform="translate(88, 42)">
+              <rect width="32" height="32" rx="7" fill="url(#art-tetris-purple)" stroke="rgba(255,255,255,0.75)" stroke-width="1.4"/>
+              <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+            </g>
+            <g transform="translate(54, 42)">
+              <rect width="32" height="32" rx="7" fill="url(#art-tetris-purple)" stroke="rgba(255,255,255,0.75)" stroke-width="1.4"/>
+              <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+            </g>
+          </g>
+          <g transform="translate(10, 56)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-cyan)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(10, 90)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-cyan)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(10, 124)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-cyan)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(44, 90)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-gold)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(44, 124)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-gold)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(78, 124)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-pink)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(112, 124)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-pink)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(112, 90)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-pink)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(146, 124)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-green)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(146, 90)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-green)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+          <g transform="translate(146, 56)">
+            <rect width="32" height="32" rx="7" fill="url(#art-tetris-green)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
+            <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#art-tetris-shine)"/>
+          </g>
+        </svg>
+      `,
+      getSummary(save) {
+        const level = save && save.level ? save.level : 1;
+        const highestLevel = save && save.highestLevel ? save.highestLevel : 1;
+        const levelScore = save && typeof save.levelScore === "number" ? save.levelScore : 0;
+        const targetScore = save && save.targetScore ? save.targetScore : 100;
+        const bestScore = save && typeof save.bestScore === "number" ? save.bestScore : 0;
+        const endlessBest = save && typeof save.endlessBest === "number" ? save.endlessBest : 0;
+        const totalScore = save && typeof save.totalScore === "number" ? save.totalScore : 0;
+        const maxCombo = save && save.maxComboInLevel ? Math.max(1, save.maxComboInLevel) : 1;
+        const totalStars = save && typeof save.totalStars === "number" ? save.totalStars : 0;
+        const achCount = save && Array.isArray(save.achievements) ? save.achievements.length : 0;
+        const played = Boolean(save && (bestScore > 0 || level > 1 || levelScore > 0 || totalStars > 0));
+
+        let lobbyMeta = "闯关 / 无尽 / 每日挑战 · 含智能提示";
+        if (played) {
+          const starText = totalStars > 0 ? ` · ${totalStars}★` : "";
+          const endlessText = endlessBest > 0 ? ` · 无尽 ${endlessBest}` : "";
+          lobbyMeta = `第 ${level} 关${starText}${endlessText}`;
+        }
+
+        return {
+          played,
+          lobbyMeta,
+          recordSub: `第 ${level} 关（${levelScore} / ${targetScore}）· 收集 ${totalStars}★ · 成就 ${achCount}/8`,
+          progressPercent: Math.min(100, Math.round((levelScore / targetScore) * 100)),
+          metrics: [
+            { label: "累计总分", value: String(totalScore) },
+            { label: "本关最高连击", value: `×${maxCombo}` },
+          ],
+          highestLevel,
+          highlightScore: Math.max(bestScore, endlessBest),
+        };
+      },
+    },
+    {
+      id: "doudizhu",
+      title: "欢乐斗地主",
+      shortDesc: "经典 / 不洗牌 / 残局",
+      category: "card",
+      featured: false,
+      status: "live",
+      badge: "已上线",
+      href: "/games/doudizhu/",
+      ctaLabel: "立即开玩",
+      recordActionLabel: "去开局",
+      saveKey: "doudizhu_save_v1",
+      artworkSvg: `
+        <svg viewBox="0 0 150 112" class="mini-art-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="art-ddz-face" x1="0" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="60%" stop-color="#eef5ff"/>
+              <stop offset="100%" stop-color="#d2e4fa"/>
+            </linearGradient>
+            <filter id="art-ddz-shadow" x="-25%" y="-25%" width="150%" height="160%">
+              <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#051330" flood-opacity="0.45"/>
+            </filter>
+          </defs>
+          <ellipse cx="75" cy="100" rx="52" ry="7" fill="#7be5ff" opacity="0.24"/>
+          <g transform="translate(22, 16) rotate(-14 26 42)" filter="url(#art-ddz-shadow)">
+            <rect width="50" height="72" rx="9" fill="url(#art-ddz-face)" stroke="rgba(255,255,255,0.9)" stroke-width="1.3"/>
+            <text x="8" y="20" font-size="15" font-weight="800" fill="#de2b4c" font-family="-apple-system,sans-serif">A</text>
+            <path d="M13 27c-2-2.8-6-1.2-6 1.8 0 2.6 3.2 4.8 6 7 2.8-2.2 6-4.4 6-7 0-3-4-4.6-6-1.8Z" fill="#de2b4c"/>
+          </g>
+          <g transform="translate(78, 18) rotate(14 25 40)" filter="url(#art-ddz-shadow)">
+            <rect width="50" height="72" rx="9" fill="url(#art-ddz-face)" stroke="rgba(255,255,255,0.9)" stroke-width="1.3"/>
+            <text x="8" y="20" font-size="15" font-weight="800" fill="#de2b4c" font-family="-apple-system,sans-serif">A</text>
+            <polygon points="27,32 37,46 27,60 17,46" fill="#de2b4c"/>
+          </g>
+          <g transform="translate(47, 8)" filter="url(#art-ddz-shadow)">
+            <rect width="56" height="80" rx="10" fill="url(#art-ddz-face)" stroke="#ffffff" stroke-width="1.6"/>
+            <text x="8" y="21" font-size="17" font-weight="900" fill="#182742" font-family="-apple-system,sans-serif">A</text>
+            <path d="M28 28c-6 8-14 14-14 21 0 5.5 4.2 9 8.8 9 2.6 0 4.3-1.2 5.2-2.6.9 1.4 2.6 2.6 5.2 2.6 4.6 0 8.8-3.5 8.8-9 0-7-8-13-14-21Z" fill="#182742"/>
+            <path d="M28 53l-4.5 11h9L28 53Z" fill="#182742"/>
+          </g>
+        </svg>
+      `,
+      getSummary(save) {
+        const beans = save && typeof save.beans === "number" ? save.beans : 10000;
+        const gamesPlayed = save && typeof save.gamesPlayed === "number" ? save.gamesPlayed : 0;
+        const wins = save && typeof save.wins === "number" ? save.wins : 0;
+        const winRate = gamesPlayed > 0 ? Math.round((wins / gamesPlayed) * 100) : 0;
+        const maxMultiplier = save && save.maxMultiplier ? save.maxMultiplier : 1;
+        const clearedEndgames = save && Array.isArray(save.clearedEndgames) ? save.clearedEndgames.length : 0;
+        const rankName = getDdzRankName(save ? save.exp : 0);
+        const played = Boolean(save && (gamesPlayed > 0 || clearedEndgames > 0));
+
+        return {
+          played,
+          lobbyMeta: played ? `${rankName} · 🪙 ${beans.toLocaleString("zh-CN")}` : "经典 / 不洗牌 / 残局",
+          recordSub: `段位：${rankName} · 🪙 ${beans.toLocaleString("zh-CN")} · 残局 ${clearedEndgames}/12`,
+          progressPercent: Math.min(100, Math.round((clearedEndgames / 12) * 100)),
+          metrics: [
+            { label: "胜率", value: `${winRate}% (${wins}/${gamesPlayed})` },
+            { label: "最高倍数", value: `×${maxMultiplier}` },
+          ],
+          highlightScore: 0,
+        };
+      },
+    },
+    {
+      id: "mahjong",
+      title: "广东麻将",
+      shortDesc: "推倒胡 / 鸡平胡 / 买马",
+      category: "card",
+      featured: false,
+      status: "upcoming",
+      badge: "敬请期待",
+      artworkSvg: `
+        <svg viewBox="0 0 150 112" class="mini-art-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="art-mj-ivory" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="65%" stop-color="#f7f4e8"/>
+              <stop offset="100%" stop-color="#ddd6be"/>
+            </linearGradient>
+            <linearGradient id="art-mj-jade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#47e097"/>
+              <stop offset="100%" stop-color="#0a8a4b"/>
+            </linearGradient>
+            <filter id="art-mj-shadow" x="-25%" y="-25%" width="150%" height="160%">
+              <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#041528" flood-opacity="0.48"/>
+            </filter>
+          </defs>
+          <ellipse cx="75" cy="100" rx="54" ry="7" fill="#4bffc3" opacity="0.24"/>
+          <g transform="translate(15, 24) rotate(-8 22 30)" filter="url(#art-mj-shadow)">
+            <rect x="4" y="2" width="44" height="58" rx="9" fill="url(#art-mj-jade)"/>
+            <rect x="0" y="0" width="44" height="58" rx="9" fill="url(#art-mj-ivory)" stroke="#ffffff" stroke-width="1.2"/>
+            <text x="22" y="39" text-anchor="middle" font-size="27" font-weight="900" fill="#cf2c3a" font-family="PingFang SC,serif">中</text>
+          </g>
+          <g transform="translate(91, 24) rotate(8 22 30)" filter="url(#art-mj-shadow)">
+            <rect x="4" y="2" width="44" height="58" rx="9" fill="url(#art-mj-jade)"/>
+            <rect x="0" y="0" width="44" height="58" rx="9" fill="url(#art-mj-ivory)" stroke="#ffffff" stroke-width="1.2"/>
+            <g fill="#168a4d">
+              <rect x="11" y="12" width="6" height="15" rx="3"/>
+              <rect x="27" y="12" width="6" height="15" rx="3"/>
+              <rect x="11" y="31" width="6" height="15" rx="3"/>
+              <rect x="27" y="31" width="6" height="15" rx="3"/>
+            </g>
+          </g>
+          <g transform="translate(43, 10)" filter="url(#art-mj-shadow)">
+            <rect x="6" y="3" width="58" height="78" rx="12" fill="url(#art-mj-jade)"/>
+            <rect x="0" y="0" width="58" height="78" rx="12" fill="url(#art-mj-ivory)" stroke="#ffffff" stroke-width="1.6"/>
+            <text x="29" y="52" text-anchor="middle" font-size="37" font-weight="900" fill="#0f7c43" font-family="PingFang SC,KaiTi,serif">發</text>
+          </g>
+        </svg>
+      `,
+      upcoming: {
+        desc: "地道广式推倒胡与鸡平胡体验，清脆碰杠手感，还原牌桌氛围。",
+        recordSub: "上线后自动汇总胡牌番数、清一色与好友房战绩",
+        features: [
+          "🀄 推倒胡 / 鸡平胡 / 买马番型自由配置",
+          "✨ 自动听牌提示 & 一键胡牌结算明细",
+          "👥 规划支持局域网与公网好友建房约局",
+        ],
+      },
+    },
+  ];
+
+  function safeGetStorage(storage) {
+    if (storage) return storage;
+    try {
+      return root.localStorage;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function readJson(key, storage) {
+    const store = safeGetStorage(storage);
+    if (!store || !key) return null;
+    try {
+      const raw = store.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeJson(key, value, storage) {
+    const store = safeGetStorage(storage);
+    if (!store || !key) return;
+    try {
+      store.setItem(key, JSON.stringify(value));
+    } catch (_) {}
+  }
+
+  function loadPrefs(storage) {
+    const parsed = readJson(HUB_PREFS_KEY, storage) || {};
+    const nickname =
+      typeof parsed.nickname === "string" && parsed.nickname.trim()
+        ? parsed.nickname.trim()
+        : "大鱼";
+    return {
+      nickname,
+      reserved: parsed.reserved && typeof parsed.reserved === "object" ? parsed.reserved : {},
+      soundEnabled: typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : null,
+      hapticEnabled: typeof parsed.hapticEnabled === "boolean" ? parsed.hapticEnabled : null,
+    };
+  }
+
+  function savePrefs(prefs, storage) {
+    writeJson(HUB_PREFS_KEY, prefs, storage);
+  }
+
+  function readGameSave(game, storage) {
+    if (!game || !game.saveKey) return null;
+    return readJson(game.saveKey, storage);
+  }
+
+  function resolveEffectiveAudioPrefs(prefs, storage) {
+    let soundEnabled = prefs.soundEnabled;
+    let hapticEnabled = prefs.hapticEnabled;
+
+    if (soundEnabled === null || hapticEnabled === null) {
+      for (const game of GAMES) {
+        if (!game.syncPrefsPatch || !game.saveKey) continue;
+        const save = readGameSave(game, storage);
+        if (!save) continue;
+        if (soundEnabled === null && game.syncPrefsPatch.soundKey in save) {
+          soundEnabled = save[game.syncPrefsPatch.soundKey] !== false;
+        }
+        if (hapticEnabled === null && game.syncPrefsPatch.hapticKey in save) {
+          hapticEnabled = save[game.syncPrefsPatch.hapticKey] !== false;
+        }
+      }
+    }
+
+    return {
+      soundEnabled: soundEnabled !== null ? soundEnabled : true,
+      hapticEnabled: hapticEnabled !== null ? hapticEnabled : true,
+    };
+  }
+
+  function syncPrefsToGames(patch, storage) {
+    for (const game of GAMES) {
+      if (!game.syncPrefsPatch || !game.saveKey) continue;
+      const savePatch = {};
+      if (typeof patch.soundEnabled === "boolean" && game.syncPrefsPatch.soundKey) {
+        savePatch[game.syncPrefsPatch.soundKey] = patch.soundEnabled;
+      }
+      if (typeof patch.hapticEnabled === "boolean" && game.syncPrefsPatch.hapticKey) {
+        savePatch[game.syncPrefsPatch.hapticKey] = patch.hapticEnabled;
+      }
+      if (Object.keys(savePatch).length === 0) continue;
+      const current = readGameSave(game, storage) || {};
+      writeJson(game.saveKey, Object.assign({}, current, savePatch), storage);
+    }
+  }
+
+  function clearAllGameSaves(storage) {
+    const store = safeGetStorage(storage);
+    if (!store) return [];
+    const removedKeys = [];
+    for (const game of GAMES) {
+      const keys = [];
+      if (game.saveKey) keys.push(game.saveKey);
+      if (Array.isArray(game.extraSaveKeys)) {
+        for (const extraKey of game.extraSaveKeys) {
+          if (extraKey) keys.push(extraKey);
+        }
+      }
+      for (const key of keys) {
+        try {
+          store.removeItem(key);
+          removedKeys.push(key);
+        } catch (_) {}
+      }
+    }
+    return removedKeys;
+  }
+
+  function getGameById(gameId) {
+    return GAMES.find((game) => game.id === gameId) || null;
+  }
+
+  function getLiveGames() {
+    return GAMES.filter((game) => game.status === "live");
+  }
+
+  function getUpcomingGames() {
+    return GAMES.filter((game) => game.status === "upcoming");
+  }
+
+  function getFeaturedGames() {
+    return GAMES.filter((game) => game.featured && game.status === "live");
+  }
+
+  function getGridCategories() {
+    const gridGames = GAMES.filter((game) => !game.featured);
+    return CATEGORIES.map((category) => ({
+      id: category.id,
+      label: category.label,
+      caption: category.caption,
+      games: gridGames.filter((game) => game.category === category.id),
+    })).filter((category) => category.games.length > 0);
+  }
+
+  function collectQuickLinks() {
+    const links = [];
+    for (const game of getLiveGames()) {
+      if (!Array.isArray(game.quickLinks)) continue;
+      for (const item of game.quickLinks) {
+        links.push({
+          gameId: game.id,
+          label: item.label,
+          href: item.href,
+        });
+      }
+    }
+    return links;
+  }
+
+  function evaluateSummaries(storage) {
+    return GAMES.map((game) => {
+      const save = readGameSave(game, storage);
+      const summary =
+        game.status === "live" && typeof game.getSummary === "function"
+          ? game.getSummary(save)
+          : null;
+      return { game, save, summary };
+    });
+  }
+
+  function buildOverviewKpis(entries) {
+    const liveEntries = entries.filter((entry) => entry.game.status === "live");
+    const playedCount = liveEntries.filter((entry) => entry.summary && entry.summary.played).length;
+
+    let highestLevel = 1;
+    let bestScore = 0;
+    for (const entry of liveEntries) {
+      if (!entry.summary) continue;
+      if (typeof entry.summary.highestLevel === "number" && entry.summary.highestLevel > highestLevel) {
+        highestLevel = entry.summary.highestLevel;
+      }
+      if (typeof entry.summary.highlightScore === "number" && entry.summary.highlightScore > bestScore) {
+        bestScore = entry.summary.highlightScore;
+      }
+    }
+
+    return [
+      {
+        id: "stat-games-count",
+        label: "已畅玩游戏",
+        value: `${playedCount} / ${liveEntries.length}`,
+      },
+      {
+        id: "stat-highest-level",
+        label: "最高闯关",
+        value: `第 ${highestLevel} 关`,
+      },
+      {
+        id: "stat-best-score",
+        label: "历史最高分",
+        value: String(bestScore),
+      },
+    ];
+  }
+
+  const api = {
+    HUB_PREFS_KEY,
+    CATEGORIES,
+    GAMES,
+    loadPrefs,
+    savePrefs,
+    readGameSave,
+    resolveEffectiveAudioPrefs,
+    syncPrefsToGames,
+    clearAllGameSaves,
+    getGameById,
+    getLiveGames,
+    getUpcomingGames,
+    getFeaturedGames,
+    getGridCategories,
+    collectQuickLinks,
+    evaluateSummaries,
+    buildOverviewKpis,
+  };
+
+  root.DayuGameRegistry = api;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== "undefined" ? window : globalThis);

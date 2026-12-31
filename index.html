@@ -14,7 +14,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" href="/icon.svg" />
-  <link rel="stylesheet" href="/hub.css?v=2.2" />
+  <link rel="stylesheet" href="/hub.css?v=3.0" />
 </head>
 <body>
   <!-- Desktop ambient backdrop -->
@@ -64,248 +64,9 @@
     <main class="hub-content" id="hub-content">
       <!-- ==================== TAB 1: 大厅 ==================== -->
       <section class="tab-view active" id="view-lobby" data-view="lobby">
-        <!-- Hero Liquid Glass Card: 俄罗斯方块消消乐 -->
-        <article class="liquid-card hero-card" id="card-tetris" role="region" aria-label="俄罗斯方块消消乐">
-          <div class="glass-specular-rim" aria-hidden="true"></div>
-
-          <div class="hero-grid">
-            <!-- Glossy 3D Translucent Tetris Blocks Artwork -->
-            <div class="hero-artwork" aria-hidden="true">
-              <svg viewBox="0 0 180 176" class="tetris-art-svg" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="5" result="blur"/>
-                    <feMerge>
-                      <feMergeNode in="blur"/>
-                      <feMergeNode in="SourceGraphic"/>
-                    </feMerge>
-                  </filter>
-                  <linearGradient id="cCyan" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#9cf2ff"/>
-                    <stop offset="50%" stop-color="#27a9ff"/>
-                    <stop offset="100%" stop-color="#0b67e6"/>
-                  </linearGradient>
-                  <linearGradient id="cGold" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#fff199"/>
-                    <stop offset="55%" stop-color="#ffbe33"/>
-                    <stop offset="100%" stop-color="#e37c0e"/>
-                  </linearGradient>
-                  <linearGradient id="cPink" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ff99cc"/>
-                    <stop offset="52%" stop-color="#ff3d85"/>
-                    <stop offset="100%" stop-color="#c4145b"/>
-                  </linearGradient>
-                  <linearGradient id="cGreen" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#8fffbc"/>
-                    <stop offset="52%" stop-color="#1fd677"/>
-                    <stop offset="100%" stop-color="#0a9952"/>
-                  </linearGradient>
-                  <linearGradient id="cPurple" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#e4b3ff"/>
-                    <stop offset="50%" stop-color="#9f54ff"/>
-                    <stop offset="100%" stop-color="#6022cc"/>
-                  </linearGradient>
-                  <linearGradient id="cubeShine" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
-                    <stop offset="48%" stop-color="#ffffff" stop-opacity="0.14"/>
-                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-
-                <!-- Floor reflection glow -->
-                <ellipse cx="90" cy="162" rx="74" ry="10" fill="#5ce8ff" opacity="0.28" filter="url(#neonGlow)"/>
-
-                <!-- Floating Purple L-piece -->
-                <g class="float-piece" filter="url(#neonGlow)">
-                  <g transform="translate(88, 8)">
-                    <rect width="32" height="32" rx="7" fill="url(#cPurple)" stroke="rgba(255,255,255,0.75)" stroke-width="1.4"/>
-                    <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                  </g>
-                  <g transform="translate(88, 42)">
-                    <rect width="32" height="32" rx="7" fill="url(#cPurple)" stroke="rgba(255,255,255,0.75)" stroke-width="1.4"/>
-                    <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                  </g>
-                  <g transform="translate(54, 42)">
-                    <rect width="32" height="32" rx="7" fill="url(#cPurple)" stroke="rgba(255,255,255,0.75)" stroke-width="1.4"/>
-                    <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                  </g>
-                </g>
-
-                <!-- Left Cyan Tower (3 high) -->
-                <g transform="translate(10, 56)">
-                  <rect width="32" height="32" rx="7" fill="url(#cCyan)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-                <g transform="translate(10, 90)">
-                  <rect width="32" height="32" rx="7" fill="url(#cCyan)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-                <g transform="translate(10, 124)">
-                  <rect width="32" height="32" rx="7" fill="url(#cCyan)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-
-                <!-- Gold L-Stack -->
-                <g transform="translate(44, 90)">
-                  <rect width="32" height="32" rx="7" fill="url(#cGold)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-                <g transform="translate(44, 124)">
-                  <rect width="32" height="32" rx="7" fill="url(#cGold)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-
-                <!-- Coral-Pink Blocks -->
-                <g transform="translate(78, 124)">
-                  <rect width="32" height="32" rx="7" fill="url(#cPink)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-                <g transform="translate(112, 124)">
-                  <rect width="32" height="32" rx="7" fill="url(#cPink)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-                <g transform="translate(112, 90)">
-                  <rect width="32" height="32" rx="7" fill="url(#cPink)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-
-                <!-- Emerald Right Stack -->
-                <g transform="translate(146, 124)">
-                  <rect width="32" height="32" rx="7" fill="url(#cGreen)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-                <g transform="translate(146, 90)">
-                  <rect width="32" height="32" rx="7" fill="url(#cGreen)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-                <g transform="translate(146, 56)">
-                  <rect width="32" height="32" rx="7" fill="url(#cGreen)" stroke="rgba(255,255,255,0.72)" stroke-width="1.4"/>
-                  <rect x="3" y="2.5" width="26" height="12" rx="4.5" fill="url(#cubeShine)"/>
-                </g>
-              </svg>
-            </div>
-
-            <!-- Right Info & CTA -->
-            <div class="hero-info">
-              <span class="status-pill status-live">
-                <span class="pulse-dot"></span>
-                已上线
-              </span>
-              <h2 class="hero-title">俄罗斯方块消消乐</h2>
-              <p class="hero-desc">8×8 经典方块 · 闯关连消</p>
-              <p class="hero-meta" id="hero-tetris-meta">第 1 关起 · 自动保存进度</p>
-              <a href="/games/tetris/" class="liquid-cta-btn" id="btn-play-tetris">
-                <span>立即开玩</span>
-                <svg viewBox="0 0 20 20" class="cta-arrow" aria-hidden="true">
-                  <path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Section Heading -->
-        <div class="section-header">
-          <h3 class="section-title">经典棋牌</h3>
-          <span class="section-caption">横屏畅玩 · 持续扩充</span>
-        </div>
-
-        <!-- 2-Column Upcoming Liquid Glass Cards -->
-        <div class="upcoming-grid">
-          <!-- Card 1: 欢乐斗地主 -->
-          <a href="/games/doudizhu/" class="liquid-card mini-card" id="card-doudizhu">
-            <div class="glass-specular-rim" aria-hidden="true"></div>
-            <div class="mini-artwork" aria-hidden="true">
-              <svg viewBox="0 0 150 112" class="mini-art-svg" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="cardFace" x1="0" y1="0" x2="0.8" y2="1">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="60%" stop-color="#eef5ff"/>
-                    <stop offset="100%" stop-color="#d2e4fa"/>
-                  </linearGradient>
-                  <filter id="cardShadow" x="-25%" y="-25%" width="150%" height="160%">
-                    <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#051330" flood-opacity="0.45"/>
-                  </filter>
-                </defs>
-                <ellipse cx="75" cy="100" rx="52" ry="7" fill="#7be5ff" opacity="0.24"/>
-                <!-- Left Heart A -->
-                <g transform="translate(22, 16) rotate(-14 26 42)" filter="url(#cardShadow)">
-                  <rect width="50" height="72" rx="9" fill="url(#cardFace)" stroke="rgba(255,255,255,0.9)" stroke-width="1.3"/>
-                  <text x="8" y="20" font-size="15" font-weight="800" fill="#de2b4c" font-family="-apple-system,sans-serif">A</text>
-                  <path d="M13 27c-2-2.8-6-1.2-6 1.8 0 2.6 3.2 4.8 6 7 2.8-2.2 6-4.4 6-7 0-3-4-4.6-6-1.8Z" fill="#de2b4c"/>
-                </g>
-                <!-- Right Diamond A -->
-                <g transform="translate(78, 18) rotate(14 25 40)" filter="url(#cardShadow)">
-                  <rect width="50" height="72" rx="9" fill="url(#cardFace)" stroke="rgba(255,255,255,0.9)" stroke-width="1.3"/>
-                  <text x="8" y="20" font-size="15" font-weight="800" fill="#de2b4c" font-family="-apple-system,sans-serif">A</text>
-                  <polygon points="27,32 37,46 27,60 17,46" fill="#de2b4c"/>
-                </g>
-                <!-- Center Spade A -->
-                <g transform="translate(47, 8)" filter="url(#cardShadow)">
-                  <rect width="56" height="80" rx="10" fill="url(#cardFace)" stroke="#ffffff" stroke-width="1.6"/>
-                  <text x="8" y="21" font-size="17" font-weight="900" fill="#182742" font-family="-apple-system,sans-serif">A</text>
-                  <path d="M28 28c-6 8-14 14-14 21 0 5.5 4.2 9 8.8 9 2.6 0 4.3-1.2 5.2-2.6.9 1.4 2.6 2.6 5.2 2.6 4.6 0 8.8-3.5 8.8-9 0-7-8-13-14-21Z" fill="#182742"/>
-                  <path d="M28 53l-4.5 11h9L28 53Z" fill="#182742"/>
-                </g>
-              </svg>
-            </div>
-            <h4 class="mini-title">欢乐斗地主</h4>
-            <p class="mini-meta" id="card-ddz-meta">经典 / 不洗牌 / 残局</p>
-            <span class="status-pill status-live" id="badge-doudizhu">
-              <span class="pulse-dot"></span>
-              已上线
-            </span>
-          </a>
-
-          <!-- Card 2: 广东麻将 -->
-          <button type="button" class="liquid-card mini-card" data-upcoming="mahjong">
-            <div class="glass-specular-rim" aria-hidden="true"></div>
-            <div class="mini-artwork" aria-hidden="true">
-              <svg viewBox="0 0 150 112" class="mini-art-svg" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="mjIvory" x1="0" y1="0" x2="0.4" y2="1">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="65%" stop-color="#f7f4e8"/>
-                    <stop offset="100%" stop-color="#ddd6be"/>
-                  </linearGradient>
-                  <linearGradient id="mjJade" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#47e097"/>
-                    <stop offset="100%" stop-color="#0a8a4b"/>
-                  </linearGradient>
-                  <filter id="mjShadow" x="-25%" y="-25%" width="150%" height="160%">
-                    <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#041528" flood-opacity="0.48"/>
-                  </filter>
-                </defs>
-                <ellipse cx="75" cy="100" rx="54" ry="7" fill="#4bffc3" opacity="0.24"/>
-                <!-- Left Tile: 红中 -->
-                <g transform="translate(15, 24) rotate(-8 22 30)" filter="url(#mjShadow)">
-                  <rect x="4" y="2" width="44" height="58" rx="9" fill="url(#mjJade)"/>
-                  <rect x="0" y="0" width="44" height="58" rx="9" fill="url(#mjIvory)" stroke="#ffffff" stroke-width="1.2"/>
-                  <text x="22" y="39" text-anchor="middle" font-size="27" font-weight="900" fill="#cf2c3a" font-family="PingFang SC,serif">中</text>
-                </g>
-                <!-- Right Tile: 四条 -->
-                <g transform="translate(91, 24) rotate(8 22 30)" filter="url(#mjShadow)">
-                  <rect x="4" y="2" width="44" height="58" rx="9" fill="url(#mjJade)"/>
-                  <rect x="0" y="0" width="44" height="58" rx="9" fill="url(#mjIvory)" stroke="#ffffff" stroke-width="1.2"/>
-                  <g fill="#168a4d">
-                    <rect x="11" y="12" width="6" height="15" rx="3"/>
-                    <rect x="27" y="12" width="6" height="15" rx="3"/>
-                    <rect x="11" y="31" width="6" height="15" rx="3"/>
-                    <rect x="27" y="31" width="6" height="15" rx="3"/>
-                  </g>
-                </g>
-                <!-- Center Tile: 发财 -->
-                <g transform="translate(43, 10)" filter="url(#mjShadow)">
-                  <rect x="6" y="3" width="58" height="78" rx="12" fill="url(#mjJade)"/>
-                  <rect x="0" y="0" width="58" height="78" rx="12" fill="url(#mjIvory)" stroke="#ffffff" stroke-width="1.6"/>
-                  <text x="29" y="52" text-anchor="middle" font-size="37" font-weight="900" fill="#0f7c43" font-family="PingFang SC,KaiTi,serif">發</text>
-                </g>
-              </svg>
-            </div>
-            <h4 class="mini-title">广东麻将</h4>
-            <span class="status-pill status-soon" id="badge-mahjong">敬请期待</span>
-          </button>
-        </div>
+        <div class="lobby-slot" id="lobby-hero-slot"></div>
+        <div class="category-filter-bar hidden" id="lobby-filter-bar" role="tablist" aria-label="游戏分类筛选"></div>
+        <div class="lobby-sections" id="lobby-sections-slot"></div>
       </section>
 
       <!-- ==================== TAB 2: 战绩 ==================== -->
@@ -319,20 +80,7 @@
               <div class="player-sub">个人游戏生涯总览</div>
             </div>
           </div>
-          <div class="kpi-grid">
-            <div class="kpi-item">
-              <span class="kpi-label">已畅玩游戏</span>
-              <span class="kpi-value" id="stat-games-count">1</span>
-            </div>
-            <div class="kpi-item">
-              <span class="kpi-label">最高闯关</span>
-              <span class="kpi-value" id="stat-highest-level">第 1 关</span>
-            </div>
-            <div class="kpi-item">
-              <span class="kpi-label">历史最高分</span>
-              <span class="kpi-value" id="stat-best-score">0</span>
-            </div>
-          </div>
+          <div class="kpi-grid" id="stats-kpi-grid"></div>
         </div>
 
         <div class="section-header">
@@ -340,52 +88,7 @@
           <span class="section-caption">实时同步本地存档</span>
         </div>
 
-        <div class="liquid-card record-card">
-          <div class="glass-specular-rim" aria-hidden="true"></div>
-          <div class="record-top">
-            <div>
-              <div class="record-title">俄罗斯方块消消乐</div>
-              <div class="record-sub" id="record-tetris-progress">当前进度：第 1 关（0 / 100 分）</div>
-            </div>
-            <a href="/games/tetris/" class="record-go-btn">继续玩</a>
-          </div>
-          <div class="record-bar-track">
-            <div class="record-bar-fill" id="record-tetris-bar" style="width: 0%"></div>
-          </div>
-          <div class="record-metrics">
-            <span>累计总分：<strong id="record-tetris-total">0</strong></span>
-            <span>本关最高连击：<strong id="record-tetris-combo">×1</strong></span>
-          </div>
-        </div>
-
-        <div class="liquid-card record-card">
-          <div class="glass-specular-rim" aria-hidden="true"></div>
-          <div class="record-top">
-            <div>
-              <div class="record-title">欢乐斗地主</div>
-              <div class="record-sub" id="record-ddz-progress">段位：短工 · 欢乐豆 10,000 · 残局 0/12</div>
-            </div>
-            <a href="/games/doudizhu/" class="record-go-btn">去开局</a>
-          </div>
-          <div class="record-bar-track">
-            <div class="record-bar-fill" id="record-ddz-bar" style="width: 0%"></div>
-          </div>
-          <div class="record-metrics">
-            <span>胜率：<strong id="record-ddz-winrate">0%</strong></span>
-            <span>最高倍数：<strong id="record-ddz-mult">×1</strong></span>
-          </div>
-        </div>
-
-        <div class="liquid-card record-card muted-card">
-          <div class="glass-specular-rim" aria-hidden="true"></div>
-          <div class="record-top">
-            <div>
-              <div class="record-title">广东麻将</div>
-              <div class="record-sub">上线后自动汇总胡牌番数、清一色与好友房战绩</div>
-            </div>
-            <span class="status-pill status-soon">敬请期待</span>
-          </div>
-        </div>
+        <div class="stats-records-list" id="stats-records-slot"></div>
       </section>
 
       <!-- ==================== TAB 3: 设置 ==================== -->
@@ -424,10 +127,7 @@
         <div class="liquid-card settings-card">
           <div class="glass-specular-rim" aria-hidden="true"></div>
           <h3 class="card-section-title">快捷入口</h3>
-          <div class="quick-links-grid">
-            <a href="/games/tetris/?level=6" class="quick-link-chip">★ 直达第6关复刻版</a>
-            <button type="button" class="quick-link-chip" id="btn-pwa-tip">📱 iPhone 全屏教程</button>
-          </div>
+          <div class="quick-links-grid" id="settings-quick-links"></div>
           <button type="button" class="danger-glass-btn" id="btn-clear-all-data">重置全部游戏存档</button>
         </div>
       </section>
@@ -477,6 +177,7 @@
     <div class="glass-toast" id="glass-toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="/hub.js?v=2.2"></script>
+  <script src="/games-registry.js?v=3.0"></script>
+  <script src="/hub.js?v=3.0"></script>
 </body>
 </html>
