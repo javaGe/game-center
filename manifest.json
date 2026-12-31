@@ -1,0 +1,18 @@
+{
+  "name": "大鱼专属游戏中心",
+  "short_name": "大鱼游戏",
+  "description": "大鱼专属游戏中心 — 俄罗斯方块消消乐、欢乐斗地主、广东麻将",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#061534",
+  "theme_color": "#0c2b68",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

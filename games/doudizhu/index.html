@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="欢乐斗地主" />
+  <meta name="theme-color" content="#083b28" />
+  <title>欢乐斗地主 · 大鱼专属游戏中心</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="stylesheet" href="styles.css?v=1.0" />
+</head>
+<body data-skin="emerald">
+  <div class="desktop-backdrop" aria-hidden="true"></div>
+
+  <!-- Landscape-Adaptive Table Stage (auto-rotates 90deg on portrait phones) -->
+  <div id="table-stage" class="table-stage">
+    <!-- Luxury Emerald Felt / Theme Background Layer -->
+    <div class="table-bg" aria-hidden="true">
+      <div class="felt-radial"></div>
+      <div class="felt-grain"></div>
+      <div class="table-rail-ring"></div>
+      <div class="table-watermark">DAYU POKER · 欢乐斗地主</div>
+    </div>
+
+    <!-- FX Canvas & Center Special Banner -->
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+    <div id="fx-banner" class="fx-banner hidden" aria-live="polite">
+      <div id="fx-banner-icon" class="fx-banner-icon">💥</div>
+      <div id="fx-banner-title" class="fx-banner-title">炸弹！</div>
+      <div id="fx-banner-sub" class="fx-banner-sub">总倍数 ×2</div>
+    </div>
+
+    <!-- ==================== TOP LIQUID GLASS HUD ==================== -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <a href="/" class="glass-pill back-pill" aria-label="返回大厅">
+          <svg viewBox="0 0 20 20" class="pill-svg" aria-hidden="true">
+            <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>大厅</span>
+        </a>
+
+        <nav class="mode-pills" id="mode-pills" aria-label="玩法模式">
+          <button type="button" class="mode-btn active" data-mode="classic">经典</button>
+          <button type="button" class="mode-btn" data-mode="no_shuffle">不洗牌</button>
+          <button type="button" class="mode-btn" data-mode="endgame">残局</button>
+        </nav>
+
+        <button type="button" class="glass-pill room-pill" id="btn-room-select" title="切换场次或关卡">
+          <span class="room-dot" id="room-dot"></span>
+          <span id="room-label">新手场 · 100</span>
+        </button>
+      </div>
+
+      <!-- Center: Kitty Cards Tray (or Endgame Title) -->
+      <div class="hud-center">
+        <div class="kitty-tray" id="kitty-tray" aria-label="地主底牌">
+          <div class="kitty-cards" id="kitty-cards">
+            <div class="mini-card-back"></div>
+            <div class="mini-card-back"></div>
+            <div class="mini-card-back"></div>
+          </div>
+          <span class="kitty-tag hidden" id="kitty-tag">底牌 ×2</span>
+        </div>
+        <div class="endgame-hud-pill hidden" id="endgame-hud-pill">
+          <span id="endgame-hud-title">残局第 1 关 · 初露锋芒</span>
+          <span class="endgame-diff" id="endgame-hud-diff">入门</span>
+        </div>
+      </div>
+
+      <!-- Right: Multiplier, Beans & Quick Tools -->
+      <div class="hud-right">
+        <div class="glass-pill mult-pill" id="mult-pill" title="当前总倍数">
+          <span class="mult-label">倍数</span>
+          <strong id="hud-mult">×1</strong>
+        </div>
+
+        <button type="button" class="glass-pill beans-pill" id="btn-beans" title="欢乐豆（低于1000可领救济金）">
+          <span class="beans-icon">🪙</span>
+          <strong id="hud-beans">10,000</strong>
+        </button>
+
+        <div class="hud-icons">
+          <button type="button" class="glass-icon-btn active" id="btn-toggle-counter" title="记牌器" aria-label="记牌器">记</button>
+          <button type="button" class="glass-icon-btn" id="btn-auto-play" title="托管" aria-label="托管">托</button>
+          <button type="button" class="glass-icon-btn" id="btn-stats" title="战绩与成就" aria-label="战绩与成就">🏆</button>
+          <button type="button" class="glass-icon-btn" id="btn-skin" title="切换牌桌皮肤" aria-label="皮肤">🎨</button>
+          <button type="button" class="glass-icon-btn" id="btn-help" title="玩法规则" aria-label="帮助">?</button>
+          <button type="button" class="glass-icon-btn" id="btn-settings" title="设置" aria-label="设置">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== COLLAPSIBLE CARD COUNTER ==================== -->
+    <section class="card-counter-bar" id="card-counter-bar" aria-label="免费记牌器">
+      <div class="counter-title">剩余牌</div>
+      <div class="counter-grid" id="counter-grid"></div>
+    </section>
+
+    <!-- ==================== MAIN POKER TABLE ARENA ==================== -->
+    <main class="arena" id="arena">
+      <!-- Left Opponent (Seat 2: 上家) -->
+      <aside class="seat seat-left" id="seat-2">
+        <div class="seat-profile">
+          <div class="avatar-ring" id="avatar-2">
+            <span class="avatar-emoji">🦊</span>
+            <span class="role-badge hidden" id="role-2">地主</span>
+          </div>
+          <div class="seat-meta">
+            <div class="seat-name-row">
+              <span class="seat-name" id="name-2">阿狐</span>
+              <span class="double-tag hidden" id="double-2">×2</span>
+            </div>
+            <div class="card-count-pill" id="count-pill-2">
+              <span class="mini-deck-icon">🂠</span>
+              <strong id="count-2">17</strong>
+              <span>张</span>
+            </div>
+          </div>
+          <div class="turn-clock hidden" id="clock-2">15</div>
+        </div>
+        <div class="speech-bubble hidden" id="bubble-2">叫地主！</div>
+        <div class="played-zone played-left" id="played-2"></div>
+      </aside>
+
+      <!-- Right Opponent (Seat 1: 下家) -->
+      <aside class="seat seat-right" id="seat-1">
+        <div class="seat-profile">
+          <div class="turn-clock hidden" id="clock-1">15</div>
+          <div class="seat-meta align-right">
+            <div class="seat-name-row">
+              <span class="double-tag hidden" id="double-1">×2</span>
+              <span class="seat-name" id="name-1">老王</span>
+            </div>
+            <div class="card-count-pill" id="count-pill-1">
+              <span class="mini-deck-icon">🂠</span>
+              <strong id="count-1">17</strong>
+              <span>张</span>
+            </div>
+          </div>
+          <div class="avatar-ring" id="avatar-1">
+            <span class="avatar-emoji">🐼</span>
+            <span class="role-badge hidden" id="role-1">农民</span>
+          </div>
+        </div>
+        <div class="speech-bubble bubble-right hidden" id="bubble-1">不要</div>
+        <div class="played-zone played-right" id="played-1"></div>
+      </aside>
+
+      <!-- Endgame Mode Opponent (Top Center Open Hand) -->
+      <section class="endgame-opp-panel hidden" id="endgame-opp-panel" aria-label="残局对手明牌">
+        <div class="endgame-opp-header">
+          <span class="endgame-opp-badge">🤖 守关大师（明牌）</span>
+          <span class="endgame-opp-tip" id="endgame-opp-tip"></span>
+        </div>
+        <div class="endgame-opp-cards" id="endgame-opp-cards"></div>
+        <div class="played-zone played-endgame-opp" id="played-endgame-opp"></div>
+      </section>
+
+      <!-- Center Player Played Cards & Status -->
+      <section class="center-play-area">
+        <div class="center-toast hidden" id="center-toast"></div>
+        <div class="played-zone played-self" id="played-0"></div>
+      </section>
+
+      <!-- Dynamic Action Controls Dock (Right above player's hand) -->
+      <section class="action-dock" id="action-dock" aria-label="操作按钮">
+        <!-- Idle / Ready State -->
+        <div class="action-group" id="act-idle">
+          <button type="button" class="act-btn act-primary act-lg" id="btn-start-match">开始对局</button>
+          <button type="button" class="act-btn act-gold" id="btn-open-start">明牌开始 ×5</button>
+        </div>
+
+        <!-- Bid / Rob Landlord -->
+        <div class="action-group hidden" id="act-bid">
+          <button type="button" class="act-btn act-muted" id="btn-bid-no">不叫</button>
+          <div class="turn-clock inline-clock" id="clock-0-bid">15</div>
+          <button type="button" class="act-btn act-gold" id="btn-bid-yes">叫地主</button>
+        </div>
+
+        <!-- Double / Super Double -->
+        <div class="action-group hidden" id="act-double">
+          <button type="button" class="act-btn act-muted" id="btn-double-1">不加倍</button>
+          <button type="button" class="act-btn act-blue" id="btn-double-2">加倍 ×2</button>
+          <button type="button" class="act-btn act-gold" id="btn-double-4">超级加倍 ×4</button>
+          <div class="turn-clock inline-clock" id="clock-0-double">10</div>
+        </div>
+
+        <!-- Play Turn Controls -->
+        <div class="action-group hidden" id="act-play">
+          <div class="selection-badge hidden" id="selection-badge">顺子 · 5张</div>
+          <button type="button" class="act-btn act-muted" id="btn-pass">不出</button>
+          <button type="button" class="act-btn act-glass" id="btn-clear-sel">重选</button>
+          <button type="button" class="act-btn act-blue" id="btn-hint">提示</button>
+          <div class="turn-clock inline-clock" id="clock-0-play">20</div>
+          <button type="button" class="act-btn act-primary" id="btn-play-cards" disabled>出牌</button>
+          <button type="button" class="act-btn act-glass hidden" id="btn-endgame-restart">重玩本关</button>
+        </div>
+
+        <!-- Auto-Play Overlay Banner -->
+        <div class="auto-banner hidden" id="auto-banner">
+          <span>🤖 智能托管中…</span>
+          <button type="button" class="act-btn act-gold act-sm" id="btn-cancel-auto">取消托管</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== BOTTOM PLAYER DOCK & HAND ==================== -->
+    <footer class="player-dock">
+      <div class="self-profile">
+        <div class="avatar-ring self-avatar" id="avatar-0">
+          <span class="avatar-letter" id="self-avatar-letter">鱼</span>
+          <span class="role-badge hidden" id="role-0">地主</span>
+        </div>
+        <div class="self-meta">
+          <div class="seat-name-row">
+            <span class="seat-name" id="name-0">大鱼</span>
+            <span class="double-tag hidden" id="double-0">×2</span>
+            <span class="open-tag hidden" id="open-0">明牌</span>
+          </div>
+          <div class="rank-mini" id="self-rank">🌱 短工</div>
+        </div>
+      </div>
+
+      <!-- Spacious Landscape Single-Row Hand Container -->
+      <div class="hand-stage" id="hand-stage" aria-label="我的手牌">
+        <div class="hand-row" id="hand-row"></div>
+      </div>
+    </footer>
+
+    <!-- ==================== MODALS (LIQUID GLASS) ==================== -->
+    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true">
+      <!-- 1. Settlement Modal -->
+      <div class="glass-modal hidden" id="modal-result">
+        <div class="result-header" id="result-header">
+          <div class="result-crown" id="result-icon">👑</div>
+          <h2 class="result-title" id="result-title">大获全胜！</h2>
+          <p class="result-sub" id="result-sub">地主获胜 · 畅快翻倍</p>
+        </div>
+        <div class="result-badges" id="result-badges"></div>
+        <div class="result-ledger" id="result-ledger"></div>
+        <div class="result-summary-row">
+          <div class="summary-chip">
+            <span>本局欢乐豆</span>
+            <strong id="result-beans-delta">+1,200</strong>
+          </div>
+          <div class="summary-chip">
+            <span>段位经验</span>
+            <strong id="result-exp-delta">+35 EXP</strong>
+          </div>
+        </div>
+        <div class="modal-btn-row">
+          <button type="button" class="act-btn act-glass" id="btn-result-secondary">换场次</button>
+          <button type="button" class="act-btn act-primary" id="btn-result-primary">再来一局</button>
+        </div>
+      </div>
+
+      <!-- 2. Room / Endgame Selector Modal -->
+      <div class="glass-modal hidden" id="modal-rooms">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title" id="modal-rooms-title">选择场次</h2>
+        <p class="modal-subtitle" id="modal-rooms-sub">底分越高收益越丰厚，破产可免费领取救济金</p>
+        <div class="rooms-grid" id="rooms-grid"></div>
+        <div class="endgame-grid hidden" id="endgame-grid"></div>
+      </div>
+
+      <!-- 3. Stats & Achievements Modal -->
+      <div class="glass-modal hidden" id="modal-stats">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title">战绩与成就</h2>
+        <div class="stats-rank-banner">
+          <div class="rank-badge-lg" id="stats-rank-icon">🌱</div>
+          <div class="rank-progress-wrap">
+            <div class="rank-name-row">
+              <strong id="stats-rank-name">短工</strong>
+              <span id="stats-rank-exp">0 / 100 EXP</span>
+            </div>
+            <div class="rank-bar-track">
+              <div class="rank-bar-fill" id="stats-rank-bar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stats-kpi-grid">
+          <div class="kpi-box"><span>总对局</span><strong id="st-games">0</strong></div>
+          <div class="kpi-box"><span>胜率</span><strong id="st-winrate">0%</strong></div>
+          <div class="kpi-box"><span>最高连胜</span><strong id="st-streak">0</strong></div>
+          <div class="kpi-box"><span>最高倍数</span><strong id="st-maxmult">×1</strong></div>
+          <div class="kpi-box"><span>当前豆数</span><strong id="st-beans">10,000</strong></div>
+          <div class="kpi-box"><span>残局通关</span><strong id="st-endgame">0/12</strong></div>
+        </div>
+        <div class="ach-grid" id="ach-grid"></div>
+      </div>
+
+      <!-- 4. Skins Modal -->
+      <div class="glass-modal hidden" id="modal-skin">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title">牌桌皮肤</h2>
+        <p class="modal-subtitle">默认高级翡翠毛毡，可随时切换主题氛围</p>
+        <div class="skin-grid" id="skin-grid"></div>
+      </div>
+
+      <!-- 5. Help Modal -->
+      <div class="glass-modal hidden" id="modal-help">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title">玩法与操作指南</h2>
+        <ul class="help-list">
+          <li><strong>三大模式</strong>：<b>经典模式</b>（标准叫抢加倍）、<b>不洗牌模式</b>（高炸弹连炸爽感）、<b>残局闯关</b>（12关明牌智力破局）。</li>
+          <li><strong>流畅手势</strong>：支持单点选牌，也支持<b>手指横向滑动连选</b>；滑过 5 张以上时自动智能匹配顺子或连对！</li>
+          <li><strong>翻倍机制</strong>：叫/抢地主每次 ×2、明牌 ×2~5、底牌番型（双王/豹子/同花顺 ×4、同花/顺子 ×3、单王/对子 ×2）、炸弹/王炸每次 ×2、春天/反春 ×2、加倍 ×2 / 超级加倍 ×4。</li>
+          <li><strong>横屏自适应</strong>：手机横拿直接全屏；竖屏打开也会自动旋转为横屏牌桌（可在设置中开关）。</li>
+        </ul>
+        <div class="modal-btn-row">
+          <button type="button" class="act-btn act-primary" data-close-modal>明白了，开打！</button>
+        </div>
+      </div>
+
+      <!-- 6. Settings Modal -->
+      <div class="glass-modal hidden" id="modal-settings">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title">游戏设置</h2>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>🔊 游戏音效（与大厅同步）</span>
+            <input type="checkbox" id="set-sound" checked />
+            <span class="ios-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>📳 震动反馈（与大厅同步）</span>
+            <input type="checkbox" id="set-haptic" checked />
+            <span class="ios-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>📱 竖屏自动旋转横屏牌桌</span>
+            <input type="checkbox" id="set-autorotate" checked />
+            <span class="ios-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>⚡ 极速出牌节奏</span>
+            <input type="checkbox" id="set-fast" />
+            <span class="ios-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>💥 炸弹震屏特效</span>
+            <input type="checkbox" id="set-shake" checked />
+            <span class="ios-switch"></span>
+          </label>
+        </div>
+        <div class="modal-btn-row">
+          <button type="button" class="act-btn act-muted" id="btn-claim-relief">领取救济金</button>
+          <button type="button" class="act-btn act-danger" id="btn-reset-ddz">重置斗地主存档</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Toast -->
+    <div class="glass-toast" id="glass-toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="rules.js?v=1.0"></script>
+  <script src="ai.js?v=1.0"></script>
+  <script src="audio.js?v=1.0"></script>
+  <script src="transport.js?v=1.0"></script>
+  <script src="game.js?v=1.0"></script>
+</body>
+</html>
