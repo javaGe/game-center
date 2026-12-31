@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d1b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="倒水排序" />
+  <title>琉璃倒水排序 · 大鱼专属游戏中心</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="stylesheet" href="./styles.css?v=1.0" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="icon-btn back-btn" href="../../index.html" aria-label="返回大厅" title="返回大厅">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <div class="brand-block">
+          <div class="brand-title-row">
+            <h1 class="brand-title">倒水排序</h1>
+            <span class="level-chip" id="level-chip">第 1 关 · 入门</span>
+          </div>
+          <div class="brand-sub" id="level-subtitle">4 色 · 2 空瓶 · 目标 ≤ 17 步</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-levels" type="button" aria-label="选择关卡" title="选择关卡">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-symbols" type="button" aria-label="色盲符号辅助" title="切换色盲符号辅助">◈</button>
+        <button class="icon-btn" id="btn-help" type="button" aria-label="玩法说明" title="玩法说明">?</button>
+        <button class="icon-btn" id="btn-sound" type="button" aria-label="音效开关" title="音效开关">🔊</button>
+      </div>
+    </header>
+
+    <!-- Mode Tabs -->
+    <nav class="mode-tabs" role="tablist" aria-label="游戏模式">
+      <button class="mode-tab active" data-mode="level" type="button" role="tab" aria-selected="true">闯关模式</button>
+      <button class="mode-tab" data-mode="daily" type="button" role="tab" aria-selected="false">每日秘药</button>
+      <button class="mode-tab" data-mode="zen" type="button" role="tab" aria-selected="false">禅意无限</button>
+    </nav>
+
+    <!-- Compact Status Strip -->
+    <section class="hud-strip" aria-label="当前状态">
+      <div class="hud-pill">
+        <span class="hud-label">步数</span>
+        <span class="hud-val mono" id="hud-moves">0</span>
+        <span class="hud-par mono" id="hud-par">/ 17</span>
+      </div>
+
+      <div class="hud-pill">
+        <span class="hud-label">封瓶</span>
+        <span class="hud-val mono" id="hud-sealed">0/4</span>
+      </div>
+
+      <div class="hud-pill streak-pill" id="streak-pill">
+        <span class="hud-label">连封</span>
+        <span class="hud-val mono" id="hud-streak">×0</span>
+      </div>
+
+      <div class="hud-pill score-pill">
+        <span class="hud-label">分</span>
+        <span class="hud-val mono" id="hud-score">0</span>
+      </div>
+    </section>
+
+    <!-- Main Canvas Stage (Event-Driven Zero-Idle-Heat Renderer) -->
+    <main class="board-stage">
+      <div class="board-shell" id="board-shell">
+        <canvas id="game-canvas" aria-label="琉璃倒水排序画布"></canvas>
+
+        <!-- Non-intrusive Dead-End Warning Bar -->
+        <div class="deadlock-banner hidden" id="deadlock-banner" role="alert">
+          <span id="deadlock-text">⚠ 当前局势已卡死，建议撤回或扩展半瓶</span>
+          <div class="deadlock-actions">
+            <button class="mini-btn" id="btn-deadlock-undo" type="button">↩ 撤回</button>
+            <button class="mini-btn mini-btn-gold" id="btn-deadlock-retry" type="button">↺ 重来</button>
+          </div>
+        </div>
+
+        <div class="board-toast" id="board-toast" role="status" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <!-- Tactical Alchemy Energy & Tool Dock (#8 One Resource, Two Uses) -->
+    <footer class="tactical-dock">
+      <div class="energy-bar-wrap">
+        <div class="energy-meta">
+          <span class="energy-title">✦ 炼金能量 <span class="energy-hint">封瓶 +40% · 倒水 +5%</span></span>
+          <span class="energy-pct mono" id="energy-pct">25%</span>
+        </div>
+        <div class="energy-track">
+          <div class="energy-fill" id="energy-fill" style="width: 25%"></div>
+          <div class="energy-tick" style="left: 50%" title="50% 提示阈值"></div>
+        </div>
+      </div>
+
+      <div class="skill-row">
+        <button class="skill-btn" id="btn-undo" type="button" disabled>
+          <span class="skill-ico">↩</span>
+          <span class="skill-name">撤回</span>
+          <span class="skill-cost mono" id="cost-undo">免费 3</span>
+        </button>
+        <button class="skill-btn" id="btn-hint" type="button" disabled>
+          <span class="skill-ico">💡</span>
+          <span class="skill-name">真解提示</span>
+          <span class="skill-cost mono">50%</span>
+        </button>
+        <button class="skill-btn" id="btn-add-tube" type="button" disabled>
+          <span class="skill-ico">🧪</span>
+          <span class="skill-name" id="label-add-tube">加半瓶</span>
+          <span class="skill-cost mono" id="cost-add-tube">100%</span>
+        </button>
+        <button class="skill-btn skill-retry" id="btn-retry" type="button">
+          <span class="skill-ico">↺</span>
+          <span class="skill-name">秒重来</span>
+          <span class="skill-cost">重置</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-backdrop hidden" id="modal-win" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card modal-win">
+      <div class="modal-badge" id="win-badge">第 1 关 · 初试调配</div>
+      <h2 class="modal-title" id="win-title">琉璃归纯！</h2>
+      <div class="star-row" id="win-stars">
+        <span class="star">★</span>
+        <span class="star">★</span>
+        <span class="star">★</span>
+      </div>
+      <p class="win-par-note" id="win-par-note">步数 15 / 目标 17 · 超越标准解法</p>
+      <div class="stat-grid">
+        <div class="stat-cell">
+          <span class="stat-k">本局得分</span>
+          <span class="stat-v mono" id="win-score">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-k">本局步数</span>
+          <span class="stat-v mono" id="win-moves">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-k">本关最佳步数</span>
+          <span class="stat-v mono" id="win-best-moves">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-k">撤回 / 加瓶</span>
+          <span class="stat-v mono" id="win-assist">0 / 0</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btn-win-replay" type="button">刷新步数</button>
+        <button class="btn-primary" id="btn-win-next" type="button">下一关 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div class="modal-backdrop hidden" id="modal-levels" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels">
+      <div class="modal-head">
+        <h2 class="modal-title" id="levels-title">选择关卡</h2>
+        <button class="icon-btn" id="btn-close-levels" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="levels-meta" id="levels-meta">累计星级 0★ · 已解锁至第 1 关</div>
+      <div class="levels-grid" id="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop hidden" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card modal-help">
+      <div class="modal-head">
+        <h2 class="modal-title" id="help-title">琉璃倒水法则</h2>
+        <button class="icon-btn" id="btn-close-help" type="button" aria-label="关闭">✕</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>同色倾倒：</strong>点击源瓶再点目标瓶，顶层连续同色液体会一并倒入目标瓶（需顶色相同或为空瓶且有剩余容量）。若点击不兼容的非空瓶，会自动快速切换选中，操作更顺手。</li>
+        <li><strong>满瓶木塞封口：</strong>任意瓶装满 4 层纯色后会自动弹塞封瓶，锁定防误触并充能 <b>+40% 炼金能量</b>。</li>
+        <li><strong>❓ 盲盒水层：</strong>第 3 关起部分底层液体被迷雾遮蔽，只有倒走上方液体才会揭晓真色。</li>
+        <li><strong>🔒 封印空瓶：</strong>第 4 关与 BOSS 关中，第 2 个空瓶初始上锁；只要率先封纯任意 1 瓶颜色即可震碎封印解锁！</li>
+        <li><strong>✦ 炼金能量与三星目标：</strong>每关均由真实求解器校验 100% 必解并给出目标步数。能量满 <b>50%</b> 可触发实时真解提示，满 <b>100%</b> 可生成/扩充 <b>🧪 半容量水晶试瓶</b> 救场。</li>
+        <li><strong>护航省电架构：</strong>思考期间画布与音频自动休眠（0 空转帧），长时间游玩手机也清凉不发烫。</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-help-ok" type="button">开始调配</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./engine.js?v=1.0"></script>
+  <script src="./audio.js?v=1.0"></script>
+  <script src="./game.js?v=1.0"></script>
+</body>
+</html>

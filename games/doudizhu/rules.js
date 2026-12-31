@@ -83,21 +83,21 @@
 
   const SKINS = [
     {
+      id: "happy",
+      name: "欢乐经典蓝",
+      desc: "微信小游戏经典青蓝阳光牌桌",
+      preview: "linear-gradient(135deg, #279be0, #115a9c)",
+    },
+    {
       id: "emerald",
-      name: "经典翡翠桌",
-      desc: "高级翡翠毛毡 + 液态玻璃 HUD",
+      name: "翡翠绿绒桌",
+      desc: "清爽翡翠绿呢绒牌桌",
       preview: "linear-gradient(135deg, #117a52, #073c29)",
     },
     {
-      id: "aurora",
-      name: "深海极光玻璃",
-      desc: "延续游戏中心极光深蓝美学",
-      preview: "linear-gradient(135deg, #1256b8, #082357)",
-    },
-    {
       id: "mahogany",
-      name: "御苑红木金",
-      desc: "暖金丝绒与复古红木氛围",
+      name: "锦绣红木金",
+      desc: "喜庆红金丝绒复古牌桌",
       preview: "linear-gradient(135deg, #7d2630, #381018)",
     },
   ];

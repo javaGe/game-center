@@ -208,6 +208,17 @@
       this._tone(1046.5, 0.11, { delay: 0.1, type: "square", gain: 0.07 });
     }
 
+    clockTick(urgent) {
+      this._tone(urgent ? 1080 : 860, 0.032, { type: "triangle", endFreq: 520, gain: urgent ? 0.1 : 0.06 });
+    }
+
+    flipKitty() {
+      for (let i = 0; i < 3; i++) {
+        this._noise(0.05, { delay: i * 0.065, freq: 2200 + i * 240, gain: 0.09 });
+        this._tone(540 + i * 110, 0.06, { delay: i * 0.065, type: "triangle", gain: 0.07 });
+      }
+    }
+
     win() {
       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
         this._tone(f, 0.24, { delay: i * 0.08, type: "triangle", gain: 0.17 });

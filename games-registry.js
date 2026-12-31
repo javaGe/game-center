@@ -343,6 +343,117 @@
       },
     },
     {
+      id: "water-sort",
+      title: "琉璃倒水排序",
+      shortDesc: "盲盒水层 · 封印解锁",
+      category: "puzzle",
+      featured: false,
+      status: "live",
+      badge: "已上线",
+      href: "/games/water-sort/",
+      ctaLabel: "立即开玩",
+      recordActionLabel: "继续调配",
+      saveKey: "water_sort_save_v1",
+      syncPrefsPatch: {
+        soundKey: "soundEnabled",
+        hapticKey: "hapticEnabled",
+      },
+      quickLinks: [
+        {
+          label: "🧪 倒水每日秘药",
+          href: "/games/water-sort/?mode=daily",
+        },
+      ],
+      artworkSvg: `
+        <svg viewBox="0 0 150 112" class="mini-art-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="art-ws-cyan" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#0891b2"/>
+            </linearGradient>
+            <linearGradient id="art-ws-rose" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fda4af"/>
+              <stop offset="100%" stop-color="#e11d48"/>
+            </linearGradient>
+            <linearGradient id="art-ws-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+            <linearGradient id="art-ws-mint" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6ee7b7"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="art-ws-cork" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="50%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="75" cy="99" rx="52" ry="6" fill="#38bdf8" opacity="0.22"/>
+          <!-- Left Completed Corked Bottle (Cyan) -->
+          <g transform="translate(27,20)">
+            <polygon points="7,0 19,0 17,9 9,9" fill="url(#art-ws-cork)" stroke="#fef3c7" stroke-width="1"/>
+            <rect x="2" y="9" width="22" height="68" rx="11" fill="url(#art-ws-cyan)"/>
+            <rect x="2" y="9" width="22" height="68" rx="11" fill="none" stroke="#fbbf24" stroke-width="2"/>
+            <rect x="0" y="7" width="26" height="5" rx="2.5" fill="rgba(226,240,255,0.35)" stroke="#fef3c7" stroke-width="1"/>
+            <rect x="6" y="15" width="4" height="50" rx="2" fill="rgba(255,255,255,0.32)"/>
+          </g>
+          <!-- Tilted Pouring Bottle -->
+          <g transform="translate(76,30) rotate(36)">
+            <rect x="-11" y="-12" width="22" height="56" rx="11" fill="rgba(18,30,58,0.75)" stroke="#a5f3fc" stroke-width="1.8"/>
+            <rect x="-9" y="16" width="18" height="26" rx="8" fill="url(#art-ws-rose)"/>
+            <rect x="-13" y="-14" width="26" height="5" rx="2.5" fill="rgba(226,240,255,0.35)" stroke="#a5f3fc" stroke-width="1"/>
+          </g>
+          <!-- Pour Stream -->
+          <path d="M88,24 Q109,28 109,62" fill="none" stroke="#fb7185" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M88,24 Q108,28 109,60" fill="none" stroke="#fecdd3" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Right Receiving Layered Bottle -->
+          <g transform="translate(96,26)">
+            <rect x="2" y="8" width="22" height="64" rx="11" fill="rgba(18,30,58,0.7)" stroke="#bae6fd" stroke-width="1.8"/>
+            <rect x="4" y="54" width="18" height="16" rx="7" fill="url(#art-ws-gold)"/>
+            <rect x="4" y="38" width="18" height="17" fill="url(#art-ws-mint)"/>
+            <rect x="4" y="24" width="18" height="15" fill="url(#art-ws-rose)"/>
+            <rect x="0" y="6" width="26" height="5" rx="2.5" fill="rgba(226,240,255,0.35)" stroke="#bae6fd" stroke-width="1"/>
+            <rect x="6" y="14" width="3.5" height="46" rx="1.8" fill="rgba(255,255,255,0.28)"/>
+          </g>
+        </svg>
+      `,
+      getSummary(save) {
+        const level = save && save.level ? save.level : 1;
+        const highestLevel = save && save.highestLevel ? save.highestLevel : 1;
+        const bestScore = save && typeof save.bestScore === "number" ? save.bestScore : 0;
+        const totalSealed = save && typeof save.totalSealedBottles === "number" ? save.totalSealedBottles : 0;
+        const totalStars = save && typeof save.totalStars === "number" ? save.totalStars : 0;
+        const maxStreak = save && save.maxStreak ? Math.max(1, save.maxStreak) : 1;
+        const dailyCount =
+          save && save.dailyRecords && typeof save.dailyRecords === "object"
+            ? Object.values(save.dailyRecords).filter((rec) => rec && rec.cleared).length
+            : 0;
+        const played = Boolean(save && (totalSealed > 0 || bestScore > 0 || highestLevel > 1));
+
+        let lobbyMeta = "闯关 / 每日 / 禅意";
+        if (played) {
+          const starStr = totalStars > 0 ? ` · ${totalStars}★` : "";
+          lobbyMeta = `第 ${level} 关${starStr}`;
+        }
+
+        const chapterProgress = Math.min(100, Math.round(((highestLevel - 1) / 30) * 100));
+
+        return {
+          played,
+          lobbyMeta,
+          recordSub: `当前第 ${level} 关 · 收集 ${totalStars}★ · 每日通关 ${dailyCount} 次`,
+          progressPercent: played ? Math.max(8, chapterProgress) : 0,
+          metrics: [
+            { label: "累计封瓶", value: `${totalSealed} 瓶` },
+            { label: "最高连封", value: `×${maxStreak}` },
+          ],
+          highestLevel,
+          highlightScore: bestScore,
+        };
+      },
+    },
+    {
       id: "doudizhu",
       title: "欢乐斗地主",
       shortDesc: "经典 / 不洗牌 / 残局",
