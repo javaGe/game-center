@@ -202,6 +202,127 @@
       },
     },
     {
+      id: "arrow-escape",
+      title: "箭头逃脱",
+      shortDesc: "高密异形阵 · 炸弹拆解",
+      category: "puzzle",
+      featured: false,
+      status: "live",
+      badge: "已上线",
+      href: "/games/arrow-escape/",
+      ctaLabel: "立即开玩",
+      recordActionLabel: "继续闯关",
+      saveKey: "arrow_escape_save_v1",
+      syncPrefsPatch: {
+        soundKey: "soundEnabled",
+        hapticKey: "hapticEnabled",
+      },
+      quickLinks: [
+        {
+          label: "⚡ 箭头逃脱每日挑战",
+          href: "/games/arrow-escape/?mode=daily",
+        },
+      ],
+      artworkSvg: `
+        <svg viewBox="0 0 150 112" class="mini-art-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="art-arrow-cyan" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a8fbff"/>
+              <stop offset="50%" stop-color="#2ee8ff"/>
+              <stop offset="100%" stop-color="#0b77cc"/>
+            </linearGradient>
+            <linearGradient id="art-arrow-pink" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffaad0"/>
+              <stop offset="55%" stop-color="#ff4992"/>
+              <stop offset="100%" stop-color="#b5145a"/>
+            </linearGradient>
+            <linearGradient id="art-arrow-mint" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a4ffcf"/>
+              <stop offset="55%" stop-color="#2be38a"/>
+              <stop offset="100%" stop-color="#0a8a4f"/>
+            </linearGradient>
+            <linearGradient id="art-arrow-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff0a6"/>
+              <stop offset="55%" stop-color="#ffc138"/>
+              <stop offset="100%" stop-color="#d4720a"/>
+            </linearGradient>
+            <filter id="art-arrow-glow" x="-25%" y="-25%" width="150%" height="160%">
+              <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#041534" flood-opacity="0.5"/>
+            </filter>
+          </defs>
+          <ellipse cx="75" cy="100" rx="54" ry="7" fill="#5ceeff" opacity="0.24"/>
+          <!-- Board backdrop tiles -->
+          <g opacity="0.22" fill="#bfe9ff">
+            <rect x="26" y="16" width="22" height="22" rx="6"/>
+            <rect x="52" y="16" width="22" height="22" rx="6"/>
+            <rect x="78" y="16" width="22" height="22" rx="6"/>
+            <rect x="104" y="16" width="22" height="22" rx="6"/>
+            <rect x="26" y="42" width="22" height="22" rx="6"/>
+            <rect x="52" y="42" width="22" height="22" rx="6"/>
+            <rect x="78" y="42" width="22" height="22" rx="6"/>
+            <rect x="104" y="42" width="22" height="22" rx="6"/>
+            <rect x="26" y="68" width="22" height="22" rx="6"/>
+            <rect x="52" y="68" width="22" height="22" rx="6"/>
+            <rect x="78" y="68" width="22" height="22" rx="6"/>
+            <rect x="104" y="68" width="22" height="22" rx="6"/>
+          </g>
+          <!-- Top Cyan L-arrow pointing right -->
+          <g filter="url(#art-arrow-glow)">
+            <path d="M37 52 L37 27 L106 27" fill="none" stroke="url(#art-arrow-cyan)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M37 49 L37 25 L103 25" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="124,27 102,15 107,27 102,39" fill="#d8fcff" stroke="#ffffff" stroke-width="1.4"/>
+          </g>
+          <!-- Middle Pink arrow pointing up -->
+          <g filter="url(#art-arrow-glow)">
+            <path d="M63 79 L63 54" fill="none" stroke="url(#art-arrow-pink)" stroke-width="13" stroke-linecap="round"/>
+            <polygon points="63,37 51,57 63,52 75,57" fill="#ffd2e7" stroke="#ffffff" stroke-width="1.4"/>
+          </g>
+          <!-- Right Mint L-arrow pointing down -->
+          <g filter="url(#art-arrow-glow)">
+            <path d="M115 53 L89 53 L89 78" fill="none" stroke="url(#art-arrow-mint)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="89,96 77,76 89,81 101,76" fill="#ccffe6" stroke="#ffffff" stroke-width="1.4"/>
+          </g>
+          <!-- Bottom-left Gold Spark -->
+          <circle cx="37" cy="79" r="9" fill="url(#art-arrow-gold)" stroke="#ffffff" stroke-width="1.4" filter="url(#art-arrow-glow)"/>
+          <text x="37" y="83" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">✦</text>
+        </svg>
+      `,
+      getSummary(save) {
+        const level = save && save.level ? save.level : 1;
+        const highestLevel = save && save.highestLevel ? save.highestLevel : 1;
+        const bestScore = save && typeof save.bestScore === "number" ? save.bestScore : 0;
+        const totalCleared = save && typeof save.totalClearedArrows === "number" ? save.totalClearedArrows : 0;
+        const totalStars = save && typeof save.totalStars === "number" ? save.totalStars : 0;
+        const maxCombo = save && save.maxCombo ? Math.max(1, save.maxCombo) : 1;
+        const dailyCount =
+          save && save.dailyRecords && typeof save.dailyRecords === "object"
+            ? Object.values(save.dailyRecords).filter((rec) => rec && rec.cleared).length
+            : 0;
+        const played = Boolean(save && (totalCleared > 0 || bestScore > 0 || highestLevel > 1));
+
+        let lobbyMeta = "高密闯关 / 每日 / 深思";
+        if (played) {
+          const starStr = totalStars > 0 ? ` · ${totalStars}★` : "";
+          lobbyMeta = `第 ${level} 关${starStr}`;
+        }
+
+        const chapterProgress = Math.min(100, Math.round(((highestLevel - 1) / 30) * 100));
+
+        return {
+          played,
+          lobbyMeta,
+          recordSub: `当前第 ${level} 关 · 收集 ${totalStars}★ · 每日通关 ${dailyCount} 次`,
+          progressPercent: played ? Math.max(8, chapterProgress) : 0,
+          metrics: [
+            { label: "累计脱困", value: `${totalCleared} 条` },
+            { label: "最高连击", value: `×${maxCombo}` },
+          ],
+          highestLevel,
+          highlightScore: bestScore,
+        };
+      },
+    },
+    {
       id: "doudizhu",
       title: "欢乐斗地主",
       shortDesc: "经典 / 不洗牌 / 残局",

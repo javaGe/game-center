@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>箭头逃脱 · Arrow Escape</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="./styles.css?v=2.0" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-rose"></div>
+    <div class="orb orb-violet"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="icon-btn back-btn" href="../../index.html" aria-label="返回大厅" title="返回大厅">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <div class="brand-block">
+          <div class="brand-title-row">
+            <h1 class="brand-title">箭头逃脱</h1>
+            <span class="shape-chip" id="shape-chip">第 1 关 · 曜石圆阵</span>
+          </div>
+          <div class="brand-sub" id="level-subtitle">22 条箭头 · 深度 17</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-levels" type="button" aria-label="关卡列表" title="关卡列表">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-help" type="button" aria-label="玩法说明" title="玩法说明">?</button>
+        <button class="icon-btn" id="btn-sound" type="button" aria-label="音效开关" title="音效开关">🔊</button>
+        <button class="icon-btn" id="btn-haptic" type="button" aria-label="震动开关" title="震动开关">📳</button>
+      </div>
+    </header>
+
+    <!-- Mode tabs -->
+    <nav class="mode-tabs" role="tablist" aria-label="游戏模式">
+      <button class="mode-tab active" data-mode="level" type="button" role="tab" aria-selected="true">闯关模式</button>
+      <button class="mode-tab" data-mode="daily" type="button" role="tab" aria-selected="false">每日挑战</button>
+      <button class="mode-tab" data-mode="zen" type="button" role="tab" aria-selected="false">深思无限时</button>
+    </nav>
+
+    <!-- Tactical HUD strip -->
+    <section class="hud-strip" aria-label="战局状态">
+      <div class="hud-pill hearts-pill" id="hearts-box" aria-label="剩余生命">
+        <span class="heart" data-idx="0">❤</span>
+        <span class="heart" data-idx="1">❤</span>
+        <span class="heart" data-idx="2">❤</span>
+      </div>
+
+      <div class="hud-pill timer-pill" id="timer-box">
+        <span class="hud-icon">⏱</span>
+        <span class="hud-val mono" id="timer-val">01:05</span>
+      </div>
+
+      <div class="hud-pill remain-pill">
+        <span class="hud-label">剩余</span>
+        <span class="hud-val mono" id="remain-val">22/22</span>
+      </div>
+
+      <div class="hud-pill combo-pill" id="combo-box">
+        <span class="hud-val mono" id="combo-val">×1</span>
+      </div>
+
+      <div class="hud-pill score-pill">
+        <span class="hud-label">分</span>
+        <span class="hud-val mono" id="score-val">0</span>
+      </div>
+    </section>
+
+    <!-- Main Board Arena -->
+    <main class="board-stage">
+      <div class="board-shell" id="board-shell">
+        <canvas id="game-canvas" aria-label="箭头逃脱棋盘"></canvas>
+
+        <div class="shatter-banner hidden" id="shatter-banner">
+          <span>⚡ 碎箭模式：点击任意一条箭头直接击碎（不扣心/不跳炸弹）</span>
+          <button class="mini-cancel-btn" id="btn-cancel-shatter" type="button">取消</button>
+        </div>
+
+        <div class="board-toast" id="board-toast" role="status" aria-live="polite"></div>
+
+        <div class="zoom-dock" aria-label="视图缩放">
+          <button class="zoom-btn" id="btn-zoom-out" type="button" title="缩小">−</button>
+          <span class="zoom-readout mono" id="zoom-readout">1.0×</span>
+          <button class="zoom-btn" id="btn-zoom-in" type="button" title="放大">+</button>
+          <button class="zoom-btn zoom-reset" id="btn-zoom-reset" type="button" title="复位视图">⌖</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tactical Energy & Skill Dock (#8 One Resource, Two Uses) -->
+    <footer class="tactical-dock">
+      <div class="energy-bar-wrap">
+        <div class="energy-meta">
+          <span class="energy-title">✦ 极光能量 <span class="energy-hint">脱困充能 · 误触 −20%</span></span>
+          <span class="energy-pct mono" id="energy-pct">20%</span>
+        </div>
+        <div class="energy-track">
+          <div class="energy-fill" id="energy-fill" style="width: 20%"></div>
+          <div class="energy-tick" style="left: 50%" title="50% 指路阈值"></div>
+        </div>
+      </div>
+
+      <div class="skill-row">
+        <button class="skill-btn" id="btn-hint" type="button" disabled>
+          <span class="skill-ico">💡</span>
+          <span class="skill-name">指路</span>
+          <span class="skill-cost mono">50%</span>
+        </button>
+        <button class="skill-btn" id="btn-shatter" type="button" disabled>
+          <span class="skill-ico">⚡</span>
+          <span class="skill-name">碎箭</span>
+          <span class="skill-cost mono">100%</span>
+        </button>
+        <button class="skill-btn" id="btn-heal" type="button" disabled>
+          <span class="skill-ico">❤</span>
+          <span class="skill-name" id="heal-label">修复</span>
+          <span class="skill-cost mono">100%</span>
+        </button>
+        <button class="skill-btn skill-retry" id="btn-retry" type="button">
+          <span class="skill-ico">↺</span>
+          <span class="skill-name">秒重来</span>
+          <span class="skill-cost">重置</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-backdrop hidden" id="modal-win" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card modal-win">
+      <div class="modal-badge" id="win-badge">矩阵清空</div>
+      <h2 class="modal-title" id="win-title">完美脱困！</h2>
+      <div class="star-row" id="win-stars">
+        <span class="star">★</span>
+        <span class="star">★</span>
+        <span class="star">★</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-cell">
+          <span class="stat-k">本局得分</span>
+          <span class="stat-v mono" id="win-score">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-k">剩余时间</span>
+          <span class="stat-v mono" id="win-time">00:00</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-k">最高连击</span>
+          <span class="stat-v mono" id="win-combo">×1</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-k">误触 / 拆弹</span>
+          <span class="stat-v mono" id="win-mistakes">0 / 0</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btn-win-replay" type="button">重刷本关</button>
+        <button class="btn-primary" id="btn-win-next" type="button">下一关 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Defeat Modal (#13 So Close) -->
+  <div class="modal-backdrop hidden" id="modal-lose" role="dialog" aria-modal="true" aria-labelledby="lose-title">
+    <div class="modal-card modal-lose">
+      <div class="modal-badge danger" id="lose-reason-badge">生命耗尽</div>
+      <h2 class="modal-title" id="lose-title">只差一点！</h2>
+      <p class="lose-summary" id="lose-summary">已脱困 0 / 22 条箭头</p>
+
+      <div class="soclose-wrap">
+        <div class="soclose-labels">
+          <span>本局进度 <strong class="mono" id="lose-pct">0%</strong></span>
+          <span>本关最佳 <strong class="mono" id="lose-best-pct">0%</strong></span>
+        </div>
+        <div class="soclose-track">
+          <div class="soclose-fill" id="lose-fill" style="width: 0%"></div>
+          <div class="soclose-pin" id="lose-best-pin" style="left: 0%"></div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btn-lose-levels" type="button">选关</button>
+        <button class="btn-primary btn-danger" id="btn-lose-retry" type="button">⚡ 立即重试</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div class="modal-backdrop hidden" id="modal-levels" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-card modal-levels">
+      <div class="modal-head">
+        <h2 class="modal-title" id="levels-title">选择关卡</h2>
+        <button class="icon-btn" id="btn-close-levels" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="levels-meta" id="levels-meta">累计星级 0★ · 已解锁至第 1 关</div>
+      <div class="levels-grid" id="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Help / Mechanics Guide Modal -->
+  <div class="modal-backdrop hidden" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card modal-help">
+      <div class="modal-head">
+        <h2 class="modal-title" id="help-title">战术规则</h2>
+        <button class="icon-btn" id="btn-close-help" type="button" aria-label="关闭">✕</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>精准逃脱：</strong>点击箭头，若前方直线路径无任何阻挡则高速飞离棋盘。长按可预览指向线，滑开取消防误触。</li>
+        <li><strong>严厉惩罚：</strong>点到被挡/冰封/上锁箭头将扣除 <b>−1❤ 生命</b>、<b>−8 秒</b>、重置连击并扣除 <b>−20% 极光能量</b>！</li>
+        <li><strong>💣 倒计时炸弹箭：</strong>每次其他箭头逃脱，炸弹数字 −1；归零引爆将重创 <b>−2❤</b>！必须优先逆推解开它的前置阻挡。</li>
+        <li><strong>❄ 冰封 &amp; 🔑🔒 锁钥：</strong>其他箭头每逃脱 1 条，冰封数 −1；带锁箭头需先放走对应钥匙箭头才能移动。</li>
+        <li><strong>✦ 极光能量（一源多用）：</strong>连击脱困充能。达到 <b>50%</b> 可触发「💡指路」；满 <b>100%</b> 可在「⚡碎箭（直接清除任意 1 条阻塞/炸弹箭）」与「❤修复（回血或加时）」间抉择。</li>
+        <li><strong>缩放与平移：</strong>高密度大盘支持双指捏合/滚轮/右下角按钮缩放（最高 2.6×）与拖拽查看细节。</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-help-ok" type="button">明白，开始挑战</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./engine.js?v=2.0"></script>
+  <script src="./audio.js?v=2.0"></script>
+  <script src="./game.js?v=2.0"></script>
+</body>
+</html>
