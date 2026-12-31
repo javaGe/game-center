@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="广东麻将" />
+  <meta name="theme-color" content="#0b4f34" />
+  <title>广东麻将 · 大鱼专属游戏中心</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="stylesheet" href="styles.css?v=1.0" />
+</head>
+<body data-skin="jade">
+  <div class="desktop-backdrop" aria-hidden="true"></div>
+
+  <!-- 横屏自适应 2.5D 麻将牌桌（竖屏自动旋转 90°） -->
+  <div id="table-stage" class="table-stage">
+    <!-- 牌桌背景与翠玉绒面 -->
+    <div class="table-bg" aria-hidden="true">
+      <div class="felt-radial"></div>
+      <div class="felt-grain"></div>
+      <div class="table-inner-frame"></div>
+      <div class="table-watermark">
+        <span class="wm-title">廣東麻將</span>
+        <span class="wm-sub" id="wm-mode-sub">推倒胡 · 红中鬼 · 买4马</span>
+      </div>
+    </div>
+
+    <!-- 特效 Canvas 与大牌横幅 -->
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+    <div id="fx-banner" class="fx-banner hidden" aria-live="polite">
+      <div class="fx-banner-rays" aria-hidden="true"></div>
+      <div id="fx-banner-title" class="fx-banner-title">自摸！</div>
+      <div id="fx-banner-sub" class="fx-banner-sub">清一色 ×16</div>
+    </div>
+
+    <!-- ==================== TOP HUD BAR ==================== -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <a href="/" class="mj-round-btn back-btn" title="返回大厅" aria-label="返回大厅">
+          <svg viewBox="0 0 24 24" class="hud-svg" aria-hidden="true">
+            <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+
+        <nav class="mode-pills" id="mode-pills" aria-label="广东麻将玩法模式">
+          <button type="button" class="mode-btn active" data-mode="tuidaohu">推倒胡</button>
+          <button type="button" class="mode-btn" data-mode="jipinghu">鸡平胡</button>
+          <button type="button" class="mode-btn" data-mode="hundred">100张</button>
+        </nav>
+
+        <button type="button" class="mj-pill room-pill" id="btn-room-select" title="切换场次">
+          <span class="room-dot" id="room-dot"></span>
+          <span id="room-label">新手茶楼 · 100</span>
+          <svg viewBox="0 0 16 16" class="chev-svg" aria-hidden="true">
+            <path d="M4.5 6.2 8 9.8l3.5-3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button type="button" class="mj-pill rules-pill" id="btn-rules-drawer" title="自定义广东麻将规则">
+          <span>⚙ 规则</span>
+        </button>
+      </div>
+
+      <!-- 中央鬼牌与买马铭牌 -->
+      <div class="hud-center">
+        <div class="ghost-plaque" id="ghost-plaque" title="本局鬼牌与买马配置">
+          <span class="ghost-plaque-label" id="ghost-plaque-label">红中鬼</span>
+          <div class="ghost-tile-slot" id="ghost-tile-slot"></div>
+          <span class="horse-chip" id="hud-horse-chip">买4马</span>
+        </div>
+      </div>
+
+      <!-- 右侧快捷工具栏 -->
+      <div class="hud-right">
+        <button type="button" class="mj-tool-btn active" id="btn-voice-toggle" title="切换粤语/普通话报牌">
+          <span class="tool-badge" id="voice-lang-label">粤</span>
+          <span>报牌</span>
+        </button>
+        <button type="button" class="mj-tool-btn" id="btn-auto-play" title="智能托管">
+          <span class="tool-badge">AI</span>
+          <span>托管</span>
+        </button>
+        <button type="button" class="mj-round-btn" id="btn-stats" title="战绩与成就" aria-label="战绩与成就">
+          <svg viewBox="0 0 24 24" class="hud-svg" aria-hidden="true">
+            <path d="M7 5h10v4a5 5 0 0 1-10 0V5Zm0 2H4.5a2 2 0 0 0 0 4H7m10-4h2.5a2 2 0 0 1 0 4H17M12 14v4m-3.5 1.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button type="button" class="mj-round-btn" id="btn-skin" title="切换牌桌皮肤" aria-label="皮肤">
+          <svg viewBox="0 0 24 24" class="hud-svg" aria-hidden="true">
+            <path d="M12 4a8 8 0 1 0 0 16c1.4 0 2.2-.8 2.2-1.9 0-.6-.2-1-.5-1.4-.3-.4-.1-1 .5-1h1.8A4 4 0 0 0 20 11.8C20 7.4 16.4 4 12 4Z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="8.5" cy="10.5" r="1.2" fill="currentColor"/>
+            <circle cx="12" cy="8.2" r="1.2" fill="currentColor"/>
+            <circle cx="15.5" cy="10.5" r="1.2" fill="currentColor"/>
+          </svg>
+        </button>
+        <button type="button" class="mj-round-btn" id="btn-help" title="广东麻将规则说明" aria-label="帮助">
+          <svg viewBox="0 0 24 24" class="hud-svg" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2-2.4 3.4m0 2.6h.01" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="mj-round-btn" id="btn-settings" title="设置" aria-label="设置">
+          <svg viewBox="0 0 24 24" class="hud-svg" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 .9-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5.9H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.4 1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN 2.5D MAHJONG ARENA ==================== -->
+    <main class="arena" id="arena">
+      <!-- 对家 (Seat 2) -->
+      <section class="seat-top" id="seat-2">
+        <div class="opp-info-chip" id="chip-2">
+          <div class="seat-avatar av-top">🐼</div>
+          <div class="seat-meta">
+            <div class="seat-name-row">
+              <span class="wind-tag" id="wind-2">西</span>
+              <span class="seat-name" id="name-2">西关明哥</span>
+              <span class="dealer-tag hidden" id="dealer-2">庄</span>
+            </div>
+            <div class="seat-beans" id="beans-2">🪙 12,800</div>
+          </div>
+          <span class="seat-callout hidden" id="callout-2">碰！</span>
+        </div>
+        <div class="top-hand-row">
+          <div class="melds-row melds-top" id="melds-2"></div>
+          <div class="opp-rack opp-rack-top" id="hand-2"></div>
+        </div>
+      </section>
+
+      <!-- 上家 (Seat 3 - 左侧) -->
+      <aside class="seat-left" id="seat-3">
+        <div class="opp-info-chip vertical-chip" id="chip-3">
+          <div class="seat-avatar av-left">🦊</div>
+          <div class="seat-meta">
+            <div class="seat-name-row">
+              <span class="wind-tag" id="wind-3">北</span>
+              <span class="seat-name" id="name-3">荔湾阿芬</span>
+              <span class="dealer-tag hidden" id="dealer-3">庄</span>
+            </div>
+            <div class="seat-beans" id="beans-3">🪙 15,600</div>
+          </div>
+          <span class="seat-callout hidden" id="callout-3">杠！</span>
+        </div>
+        <div class="side-tiles-wrap side-left-wrap">
+          <div class="melds-col melds-left" id="melds-3"></div>
+          <div class="opp-rack opp-rack-side" id="hand-3"></div>
+        </div>
+      </aside>
+
+      <!-- 下家 (Seat 1 - 右侧) -->
+      <aside class="seat-right" id="seat-1">
+        <div class="side-tiles-wrap side-right-wrap">
+          <div class="opp-rack opp-rack-side" id="hand-1"></div>
+          <div class="melds-col melds-right" id="melds-1"></div>
+        </div>
+        <div class="opp-info-chip vertical-chip" id="chip-1">
+          <div class="seat-avatar av-right">🐯</div>
+          <div class="seat-meta">
+            <div class="seat-name-row">
+              <span class="wind-tag" id="wind-1">南</span>
+              <span class="seat-name" id="name-1">珠江强叔</span>
+              <span class="dealer-tag hidden" id="dealer-1">庄</span>
+            </div>
+            <div class="seat-beans" id="beans-1">🪙 18,400</div>
+          </div>
+          <span class="seat-callout hidden" id="callout-1">碰！</span>
+        </div>
+      </aside>
+
+      <!-- 中央 4 方牌河 + 风位指示盘 -->
+      <section class="table-center-grid">
+        <div class="river river-top" id="river-2" aria-label="对家牌河"></div>
+        <div class="river river-left" id="river-3" aria-label="上家牌河"></div>
+
+        <!-- 标志性腾讯欢乐麻将中央风盘 -->
+        <div class="center-compass" id="center-compass">
+          <span class="compass-dir dir-top" id="cdir-2">西</span>
+          <span class="compass-dir dir-right" id="cdir-1">南</span>
+          <span class="compass-dir dir-bottom active" id="cdir-0">东</span>
+          <span class="compass-dir dir-left" id="cdir-3">北</span>
+          <div class="compass-core">
+            <div class="compass-clock" id="compass-clock">15</div>
+            <div class="compass-wall">余 <strong id="wall-count">83</strong> 张</div>
+            <div class="compass-round" id="round-badge">第1局</div>
+          </div>
+        </div>
+
+        <div class="river river-right" id="river-1" aria-label="下家牌河"></div>
+        <div class="river river-bottom" id="river-0" aria-label="我的牌河"></div>
+      </section>
+
+      <!-- 实时查听浮层 -->
+      <div class="ting-panel hidden" id="ting-panel" aria-live="polite">
+        <div class="ting-panel-head">
+          <span class="ting-title" id="ting-title">听牌提示</span>
+          <span class="ting-total" id="ting-total">共 6 张</span>
+        </div>
+        <div class="ting-list" id="ting-list"></div>
+      </div>
+
+      <!-- 动态操作条 -->
+      <section class="action-dock" id="action-dock">
+        <div class="action-group" id="act-idle">
+          <div class="idle-mode-banner">
+            <strong id="idle-mode-title">广东推倒胡</strong>
+            <span id="idle-mode-desc">红中做鬼 · 仅自摸/抢杠胡 · 抢杠包三家 · 买4马</span>
+          </div>
+          <div class="idle-btns">
+            <button type="button" class="mj-act-btn btn-gold-lg" id="btn-start-round">开始牌局</button>
+            <button type="button" class="mj-act-btn btn-glass" id="btn-idle-rules">配置规则</button>
+          </div>
+        </div>
+
+        <div class="action-group hidden" id="act-claim">
+          <div class="claim-subpicker hidden" id="claim-subpicker"></div>
+          <div class="claim-buttons" id="claim-buttons"></div>
+        </div>
+
+        <div class="auto-banner hidden" id="auto-banner">
+          <span>🤖 智能托管打牌中...</span>
+          <button type="button" class="mj-mini-btn" id="btn-cancel-auto">取消托管</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== BOTTOM SELF HAND & MELDS DOCK ==================== -->
+    <footer class="self-dock" id="self-dock">
+      <div class="self-profile">
+        <div class="self-avatar-ring">
+          <span id="self-avatar-letter">鱼</span>
+          <span class="dealer-tag hidden" id="dealer-0">庄</span>
+        </div>
+        <div class="self-info">
+          <div class="self-name-row">
+            <span class="wind-tag self-wind" id="wind-0">东</span>
+            <strong id="name-0">大鱼</strong>
+            <span class="rank-pill" id="self-rank">雀童</span>
+          </div>
+          <button type="button" class="beans-pill" id="btn-beans" title="查看战绩或领救济金">
+            <span>🪙</span>
+            <strong id="beans-0">10,000</strong>
+          </button>
+        </div>
+        <button type="button" class="ting-peek-btn hidden" id="btn-ting-peek" title="查看当前听牌">听</button>
+        <span class="seat-callout self-callout hidden" id="callout-0">碰！</span>
+      </div>
+
+      <div class="self-tiles-stage" id="self-tiles-stage">
+        <div class="melds-row melds-self" id="melds-0"></div>
+        <div class="self-hand-row" id="hand-0" aria-label="我的手牌"></div>
+      </div>
+    </footer>
+
+    <!-- ==================== MODALS & RULE DRAWER ==================== -->
+    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true">
+      <!-- 1. 买马翻牌演出弹窗 -->
+      <div class="mj-modal modal-horse hidden" id="modal-horse">
+        <div class="horse-header">
+          <span class="horse-kicker">广东买马 · 翻马开奖</span>
+          <h2 class="modal-title" id="horse-modal-title">翻开 4 匹马</h2>
+          <p class="modal-subtitle" id="horse-modal-sub">1/5/9、东风、红中为中马！</p>
+        </div>
+        <div class="horse-cards-row" id="horse-cards-row"></div>
+        <div class="horse-summary" id="horse-summary">正在逐张揭晓...</div>
+      </div>
+
+      <!-- 2. 本局详细结算弹窗 -->
+      <div class="mj-modal modal-result hidden" id="modal-result">
+        <div class="result-head">
+          <span class="result-badge" id="result-badge">自摸胡牌</span>
+          <h2 class="result-title" id="result-title">清一色 · 大获全胜</h2>
+          <div class="result-tags" id="result-tags"></div>
+        </div>
+        <div class="result-win-hand" id="result-win-hand"></div>
+        <div class="result-horses-strip hidden" id="result-horses-strip"></div>
+        <div class="result-table-wrap">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>玩家</th>
+                <th>胡牌</th>
+                <th>买马</th>
+                <th>杠分</th>
+                <th>合计</th>
+              </tr>
+            </thead>
+            <tbody id="result-tbody"></tbody>
+          </table>
+        </div>
+        <div class="result-lines" id="result-lines"></div>
+        <div class="result-footer-row">
+          <span class="exp-chip" id="result-exp-chip">+40 EXP</span>
+          <div class="modal-btn-row">
+            <button type="button" class="mj-act-btn btn-blue" id="btn-result-rooms">换场次</button>
+            <button type="button" class="mj-act-btn btn-gold-lg" id="btn-result-next">再来一局</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 广东麻将规则配置抽屉 -->
+      <div class="mj-modal modal-rules hidden" id="modal-rules">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title" id="rules-modal-title">规则配置 · 广东推倒胡</h2>
+        <p class="modal-subtitle">自由定制广东地区打法口径，保存后立即生效（局中将在下局生效）</p>
+
+        <div class="rules-scroll">
+          <div class="rule-group">
+            <div class="rule-label">鬼牌玩法</div>
+            <div class="seg-group" id="seg-ghostMode">
+              <button type="button" class="seg-btn" data-val="zhong">红中做鬼</button>
+              <button type="button" class="seg-btn" data-val="flip">翻鬼(+1)</button>
+              <button type="button" class="seg-btn" data-val="none">无鬼</button>
+            </div>
+          </div>
+
+          <div class="rule-group">
+            <div class="rule-label">买马数量</div>
+            <div class="seg-group" id="seg-horseCount">
+              <button type="button" class="seg-btn" data-val="0">不买</button>
+              <button type="button" class="seg-btn" data-val="2">2马</button>
+              <button type="button" class="seg-btn" data-val="4">4马</button>
+              <button type="button" class="seg-btn" data-val="6">6马</button>
+              <button type="button" class="seg-btn" data-val="8">8马</button>
+              <button type="button" class="seg-btn" data-val="-1">一码全中</button>
+            </div>
+          </div>
+
+          <div class="rule-group">
+            <div class="rule-label">买马算法</div>
+            <div class="seg-group" id="seg-horseMode">
+              <button type="button" class="seg-btn" data-val="base">马跟底（加胡牌倍）</button>
+              <button type="button" class="seg-btn" data-val="gang">马跟杠（胡+杠同乘）</button>
+            </div>
+          </div>
+
+          <div class="rule-group">
+            <div class="rule-label">封顶番数（鸡平胡常用）</div>
+            <div class="seg-group" id="seg-capFan">
+              <button type="button" class="seg-btn" data-val="0">不封顶</button>
+              <button type="button" class="seg-btn" data-val="3">3番爆胡</button>
+              <button type="button" class="seg-btn" data-val="4">4番封顶</button>
+            </div>
+          </div>
+
+          <div class="rule-toggles-grid">
+            <label class="rule-toggle"><span>允许点炮胡</span><input type="checkbox" id="r-allowDianpao" /><span class="ios-switch"></span></label>
+            <label class="rule-toggle"><span>允许吃牌</span><input type="checkbox" id="r-allowChi" /><span class="ios-switch"></span></label>
+            <label class="rule-toggle"><span>无鬼加倍 (×2)</span><input type="checkbox" id="r-noGhostDouble" /><span class="ios-switch"></span></label>
+            <label class="rule-toggle"><span>四鬼直接胡</span><input type="checkbox" id="r-fourGhostHu" /><span class="ios-switch"></span></label>
+            <label class="rule-toggle"><span>抢杠胡包三家</span><input type="checkbox" id="r-qiangGangBao" /><span class="ios-switch"></span></label>
+            <label class="rule-toggle"><span>点杠开花包三家</span><input type="checkbox" id="r-dianGangHuaBao" /><span class="ios-switch"></span></label>
+            <label class="rule-toggle"><span>跟庄（首圈同牌赔）</span><input type="checkbox" id="r-genZhuang" /><span class="ios-switch"></span></label>
+            <label class="rule-toggle"><span>节节高（连庄加底）</span><input type="checkbox" id="r-jieJieGao" /><span class="ios-switch"></span></label>
+            <label class="rule-toggle"><span>荒庄不计杠分</span><input type="checkbox" id="r-huangZhuangNoGang" /><span class="ios-switch"></span></label>
+          </div>
+        </div>
+
+        <div class="modal-btn-row">
+          <button type="button" class="mj-act-btn btn-glass" id="btn-rules-reset">恢复默认</button>
+          <button type="button" class="mj-act-btn btn-gold-lg" id="btn-rules-apply">保存配置</button>
+        </div>
+      </div>
+
+      <!-- 4. 场次选择弹窗 -->
+      <div class="mj-modal hidden" id="modal-rooms">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title">选择雀馆场次</h2>
+        <p class="modal-subtitle">底分越高买马爆豆越爽，欢乐豆不足可免费领救济金</p>
+        <div class="rooms-grid" id="rooms-grid"></div>
+      </div>
+
+      <!-- 5. 战绩与成就弹窗 -->
+      <div class="mj-modal hidden" id="modal-stats">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title">雀馆战绩与成就</h2>
+        <div class="stats-rank-banner">
+          <div class="rank-badge-lg" id="stats-rank-icon">🀄</div>
+          <div class="rank-progress-wrap">
+            <div class="rank-name-row">
+              <strong id="stats-rank-name">雀童</strong>
+              <span id="stats-rank-exp">0 / 120 EXP</span>
+            </div>
+            <div class="rank-bar-track">
+              <div class="rank-bar-fill" id="stats-rank-bar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stats-kpi-grid">
+          <div class="kpi-box"><span>总对局</span><strong id="st-games">0</strong></div>
+          <div class="kpi-box"><span>胡牌胜率</span><strong id="st-winrate">0%</strong></div>
+          <div class="kpi-box"><span>自摸次数</span><strong id="st-zimo">0</strong></div>
+          <div class="kpi-box"><span>最高倍数</span><strong id="st-maxmult">×1</strong></div>
+          <div class="kpi-box"><span>当前豆数</span><strong id="st-beans">10,000</strong></div>
+          <div class="kpi-box"><span>最高中马</span><strong id="st-maxhorse">0 匹</strong></div>
+        </div>
+        <div class="ach-grid" id="ach-grid"></div>
+      </div>
+
+      <!-- 6. 牌桌皮肤弹窗 -->
+      <div class="mj-modal hidden" id="modal-skin">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title">牌桌皮肤</h2>
+        <p class="modal-subtitle">默认腾讯欢乐麻将经典翠玉绿绒桌</p>
+        <div class="skin-grid" id="skin-grid"></div>
+      </div>
+
+      <!-- 7. 规则帮助弹窗 -->
+      <div class="mj-modal hidden" id="modal-help">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title">广东麻将玩法指南</h2>
+        <ul class="help-list">
+          <li><strong>广东推倒胡</strong>：默认 136 张无花、红中做鬼、不可吃、仅自摸与抢杠胡；支持无鬼加倍（×2）、四鬼直接胡、抢杠与点杠花包三家、买 4 马。</li>
+          <li><strong>广东鸡平胡</strong>：传统广式番型（鸡胡/平胡/碰碰胡/混一色/清一色/七对/三元/四喜/十三幺/十八罗汉），默认可吃可点炮，3番爆胡封顶，大牌破顶。</li>
+          <li><strong>广东 100 张</strong>：去掉万字牌只留筒、条、字，成牌与清一色节奏极快，默认买 6 马。</li>
+          <li><strong>买马规则</strong>：胡牌后从牌墙翻出马牌，<b>1/5/9、东风、红中</b> 为中马；若选「一码全中」，数牌几点即中几马，字牌直中 10 马！</li>
+          <li><strong>顺滑出牌</strong>：点击手牌选中可即时预览<b>查听胡牌张与余数</b>，并高亮牌河同张；再次点击或<b>向上轻滑</b>即可出牌！</li>
+        </ul>
+        <div class="modal-btn-row">
+          <button type="button" class="mj-act-btn btn-gold-lg" data-close-modal>明白了，开胡！</button>
+        </div>
+      </div>
+
+      <!-- 8. 设置弹窗 -->
+      <div class="mj-modal hidden" id="modal-settings">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+        <h2 class="modal-title">游戏设置</h2>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>游戏音效（与大厅同步）</span>
+            <input type="checkbox" id="set-sound" checked />
+            <span class="ios-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>震动反馈（与大厅同步）</span>
+            <input type="checkbox" id="set-haptic" checked />
+            <span class="ios-switch"></span>
+          </label>
+          <div class="setting-row">
+            <span>语音报牌方言</span>
+            <div class="seg-group seg-compact" id="seg-voiceLang">
+              <button type="button" class="seg-btn" data-val="yue">粤语</button>
+              <button type="button" class="seg-btn" data-val="zh">普通话</button>
+              <button type="button" class="seg-btn" data-val="off">关闭</button>
+            </div>
+          </div>
+          <label class="setting-row">
+            <span>竖屏自动旋转横屏牌桌</span>
+            <input type="checkbox" id="set-autorotate" checked />
+            <span class="ios-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>极速节奏（AI 快速出牌）</span>
+            <input type="checkbox" id="set-fast" />
+            <span class="ios-switch"></span>
+          </label>
+        </div>
+        <div class="modal-btn-row">
+          <button type="button" class="mj-act-btn btn-blue" id="btn-claim-relief">领取救济金</button>
+          <button type="button" class="mj-act-btn btn-danger" id="btn-reset-mj">重置麻将存档</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="glass-toast" id="glass-toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="rules.js?v=1.0"></script>
+  <script src="tiles.js?v=1.0"></script>
+  <script src="ai.js?v=1.0"></script>
+  <script src="audio.js?v=1.0"></script>
+  <script src="transport.js?v=1.0"></script>
+  <script src="game.js?v=1.0"></script>
+</body>
+</html>

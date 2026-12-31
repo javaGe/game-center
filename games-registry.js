@@ -41,6 +41,26 @@
     return rankName;
   }
 
+  function getMjRankName(exp) {
+    const ladder = [
+      [0, "雀童"],
+      [120, "茶客"],
+      [300, "雀士"],
+      [580, "雀师"],
+      [980, "雀豪"],
+      [1550, "雀圣"],
+      [2300, "雀王"],
+      [3400, "岭南雀神"],
+    ];
+    let rankName = "雀童";
+    for (const entry of ladder) {
+      if ((exp || 0) >= entry[0]) {
+        rankName = entry[1];
+      }
+    }
+    return rankName;
+  }
+
   const GAMES = [
     {
       id: "tetris",
@@ -391,11 +411,19 @@
     {
       id: "mahjong",
       title: "广东麻将",
-      shortDesc: "推倒胡 / 鸡平胡 / 买马",
+      shortDesc: "推倒胡 / 鸡平胡 / 100张",
       category: "card",
       featured: false,
-      status: "upcoming",
-      badge: "敬请期待",
+      status: "live",
+      badge: "已上线",
+      href: "/games/mahjong/",
+      ctaLabel: "立即开胡",
+      recordActionLabel: "去开局",
+      saveKey: "gdmj_save_v1",
+      syncPrefsPatch: {
+        soundKey: "soundEnabled",
+        hapticKey: "hapticEnabled",
+      },
       artworkSvg: `
         <svg viewBox="0 0 150 112" class="mini-art-svg" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -435,14 +463,27 @@
           </g>
         </svg>
       `,
-      upcoming: {
-        desc: "地道广式推倒胡与鸡平胡体验，清脆碰杠手感，还原牌桌氛围。",
-        recordSub: "上线后自动汇总胡牌番数、清一色与好友房战绩",
-        features: [
-          "🀄 推倒胡 / 鸡平胡 / 买马番型自由配置",
-          "✨ 自动听牌提示 & 一键胡牌结算明细",
-          "👥 规划支持局域网与公网好友建房约局",
-        ],
+      getSummary(save) {
+        const beans = save && typeof save.beans === "number" ? save.beans : 10000;
+        const gamesPlayed = save && typeof save.gamesPlayed === "number" ? save.gamesPlayed : 0;
+        const wins = save && typeof save.wins === "number" ? save.wins : 0;
+        const winRate = gamesPlayed > 0 ? Math.round((wins / gamesPlayed) * 100) : 0;
+        const maxMultiplier = save && save.maxMultiplier ? save.maxMultiplier : 1;
+        const maxHorses = save && save.maxHorses ? save.maxHorses : 0;
+        const rankName = getMjRankName(save ? save.exp : 0);
+        const played = Boolean(save && gamesPlayed > 0);
+
+        return {
+          played,
+          lobbyMeta: played ? `${rankName} · 🪙 ${beans.toLocaleString("zh-CN")}` : "推倒胡 / 鸡平胡 / 100张",
+          recordSub: `段位：${rankName} · 🪙 ${beans.toLocaleString("zh-CN")} · 最高中${maxHorses}马`,
+          progressPercent: Math.min(100, Math.round(((save && save.exp) || 0) / 34)),
+          metrics: [
+            { label: "胡牌率", value: `${winRate}% (${wins}/${gamesPlayed})` },
+            { label: "最高倍数", value: `×${maxMultiplier}` },
+          ],
+          highlightScore: 0,
+        };
       },
     },
   ];
